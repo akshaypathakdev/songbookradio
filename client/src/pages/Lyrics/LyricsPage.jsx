@@ -86,9 +86,9 @@ function LyricsPage() {
 
     const description =
       song.description ||
-      `Read ${song.title} lyrics${singers ? ` by ${singers}` : ""} on Lyricist.`;
+      `Read ${song.title} lyrics${singers ? ` by ${singers}` : ""} on SongBook.`;
 
-    document.title = `${song.title} Lyrics | Lyricist`;
+    document.title = `${song.title} Lyrics | SongBook`;
 
     if (descriptionMeta) {
       descriptionMeta.content = description;

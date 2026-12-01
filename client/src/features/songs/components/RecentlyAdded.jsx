@@ -56,7 +56,7 @@ function RecentlyAdded() {
           </h2>
 
           <p className="mt-1 text-sm text-muted">
-            Explore the latest songs added to Lyricist.
+            Explore the latest songs added to SongBook.
           </p>
         </div>
 

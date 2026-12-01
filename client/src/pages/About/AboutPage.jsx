@@ -41,7 +41,7 @@ function AboutPage() {
             id="about-heading"
             className="text-4xl font-extrabold tracking-tight sm:text-5xl"
           >
-            About Lyricist
+            About SongBook
           </h1>
 
           <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-on-primary-muted sm:text-lg">
@@ -65,14 +65,14 @@ function AboutPage() {
           </h2>
 
           <p className="mt-5 text-base leading-8 text-muted">
-            Lyricist is a song lyrics discovery platform built for music lovers.
+            SongBook is a song lyrics discovery platform built for music lovers.
             It gives you a simple way to search for songs, discover artists, and
             read the lyrics that make music meaningful.
           </p>
 
           <p className="mt-4 text-base leading-8 text-muted">
             Whether you're revisiting an old favorite or discovering something
-            new, Lyricist makes exploring song lyrics simple and enjoyable.
+            new, SongBook makes exploring song lyrics simple and enjoyable.
           </p>
         </div>
       </section>

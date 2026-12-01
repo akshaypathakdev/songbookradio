@@ -47,7 +47,7 @@ app.get("/api/health", (req, res) => {
   return res.status(databaseReady ? 200 : 503).json({
     success: databaseReady,
     message: databaseReady
-      ? "Lyricist API is running"
+      ? "SongBook API is running"
       : "Database connection is unavailable",
   });
 });

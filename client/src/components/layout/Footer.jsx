@@ -9,7 +9,7 @@ function Footer() {
           {/* Brand */}
           <Link
             to="/"
-            aria-label="Lyricist home"
+            aria-label="SongBook home"
             className="flex items-center gap-2"
           >
             <Music2 size={24} className="text-primary" />

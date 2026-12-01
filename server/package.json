@@ -1,7 +1,7 @@
 {
   "name": "server",
   "version": "1.0.0",
-  "description": "Lyricist API",
+  "description": "SongBook API",
   "private": true,
   "main": "src/server.js",
   "type": "module",

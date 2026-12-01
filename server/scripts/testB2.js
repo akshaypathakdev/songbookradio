@@ -21,7 +21,7 @@ const testB2 = async () => {
   const { default: b2Client } = await import("../src/config/b2.js");
 
   const key = `test/connection-${randomUUID()}.txt`;
-  const testContent = "Lyricist B2 connection successful!";
+  const testContent = "SongBook B2 connection successful!";
 
   try {
     // 1. Upload

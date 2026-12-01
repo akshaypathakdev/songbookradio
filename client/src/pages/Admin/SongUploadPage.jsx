@@ -15,7 +15,7 @@ function SongUploadPage() {
           </h1>
 
           <p className="mt-2 text-muted">
-            Add a new song and its lyrics to the Lyricist collection.
+            Add a new song and its lyrics to the SongBook collection.
           </p>
         </div>
 

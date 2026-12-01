@@ -55,7 +55,7 @@ function AdminLoginPage() {
             <h1 className="text-2xl font-bold text-foreground">Admin Login</h1>
 
             <p className="mt-2 text-sm text-muted">
-              Sign in to manage the Lyricist collection.
+              Sign in to manage the SongBook collection.
             </p>
           </div>
 
@@ -68,7 +68,7 @@ function AdminLoginPage() {
         </div>
 
         <p className="mt-6 text-center text-xs text-muted">
-          Lyricist · Admin Panel
+          SongBook · Admin Panel
         </p>
       </div>
     </main>

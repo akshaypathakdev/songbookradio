@@ -343,7 +343,7 @@ function SongUploadForm({ song = null, lyrics = "", onSuccess }) {
               htmlFor="song-lyricist"
               className="mb-2 block text-sm font-medium text-foreground"
             >
-              Lyricist
+              SongBook
             </label>
             <input
               id="song-lyricist"
