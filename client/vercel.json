@@ -3,6 +3,10 @@
     {
       "source": "/api/:path*",
       "destination": "https://songbookradio-api.onrender.com/api/:path*"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "https://songbookradio-api.onrender.com/sitemap.xml"
     }
   ]
 }

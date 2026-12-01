@@ -7,6 +7,8 @@ import mongoose from "mongoose";
 import authRoutes from "./routes/auth.routes.js";
 import songRoutes from "./routes/song.routes.js";
 
+import { getSitemap } from "./controllers/sitemap.controller.js";
+
 const app = express();
 
 if (!process.env.CLIENT_URL) {
@@ -53,6 +55,9 @@ app.get("/api/health", (req, res) => {
 // Routes
 app.use("/api/admin/auth", authRoutes);
 app.use("/api/songs", songRoutes);
+
+// SEO sitemap
+app.get("/sitemap.xml", getSitemap);
 
 // Unmatched routes
 app.use((req, res) => {
