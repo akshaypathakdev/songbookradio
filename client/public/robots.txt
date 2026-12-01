@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://songbookradio.vercel.app/sitemap.xml
