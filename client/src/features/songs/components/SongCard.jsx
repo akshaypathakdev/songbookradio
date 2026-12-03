@@ -35,7 +35,7 @@ function SongCard({ song }) {
       </div>
 
       <div className="min-w-0 flex-1">
-        <h3 className="truncate font-semibold text-foreground transition group-hover:text-primary">
+        <h3 className="max-h-12 overflow-y-auto pr-1 font-semibold text-foreground transition group-hover:text-primary scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
           {song.title}
         </h3>
 
