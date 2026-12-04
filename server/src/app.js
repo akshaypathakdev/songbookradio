@@ -6,6 +6,8 @@ import mongoose from "mongoose";
 
 import authRoutes from "./routes/auth.routes.js";
 import songRoutes from "./routes/song.routes.js";
+import categoryRoutes from "./routes/category.routes.js";
+import categorySongRoutes from "./routes/categorySong.routes.js";
 
 import { getSitemap } from "./controllers/sitemap.controller.js";
 
@@ -55,6 +57,8 @@ app.get("/api/health", (req, res) => {
 // Routes
 app.use("/api/admin/auth", authRoutes);
 app.use("/api/songs", songRoutes);
+app.use("/api/categories", categoryRoutes);
+app.use("/api/categories", categorySongRoutes);
 
 // SEO sitemap
 app.get("/sitemap.xml", getSitemap);

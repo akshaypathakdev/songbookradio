@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import Song from "../models/song.model.js";
 import { uploadFile, deleteFile } from "../services/b2.service.js";
+import CategorySong from "../models/categorySong.model.js";
 
 // Generate URL-friendly slug
 const generateSlug = (title) => {
@@ -266,7 +267,7 @@ export const getSongs = async (req, res) => {
 
     const limit = Math.min(
       50,
-      Math.max(1, parseInt(req.query.limit, 10) || 10),
+      Math.max(1, parseInt(req.query.limit, 10) || 10)
     );
 
     if (
@@ -288,48 +289,57 @@ export const getSongs = async (req, res) => {
       });
     }
 
-    const skip = (page - 1) * limit;
-
     const filter = search
       ? {
-          $or: [
-            { title: { $regex: escapeRegex(search), $options: "i" } },
-            { singers: { $regex: escapeRegex(search), $options: "i" } },
-            { albumOrMovie: { $regex: escapeRegex(search), $options: "i" } },
-            { musicDirector: { $regex: escapeRegex(search), $options: "i" } },
-            { lyricist: { $regex: escapeRegex(search), $options: "i" } },
-          ],
-        }
+        $or: [
+          { title: { $regex: escapeRegex(search), $options: "i" } },
+          { singers: { $regex: escapeRegex(search), $options: "i" } },
+          { albumOrMovie: { $regex: escapeRegex(search), $options: "i" } },
+          { musicDirector: { $regex: escapeRegex(search), $options: "i" } },
+          { lyricist: { $regex: escapeRegex(search), $options: "i" } },
+        ],
+      }
       : {};
 
-    const [songs, totalSongs] = await Promise.all([
-      Song.find(filter)
-        .select("-lyrics")
-        .sort({ createdAt: -1 })
-        .skip(skip)
-        .limit(limit),
-
-      Song.countDocuments(filter),
+    const aggregate = Song.aggregate([
+      {
+        $match: filter,
+      },
+      {
+        $sort: {
+          createdAt: -1,
+          _id: -1,
+        },
+      },
+      {
+        $project: {
+          lyrics: 0,
+        },
+      },
     ]);
 
-    const totalPages = Math.ceil(totalSongs / limit);
+    const result = await Song.aggregatePaginate(aggregate, {
+      page,
+      limit,
+    });
 
     return res.status(200).json({
       success: true,
       pagination: {
-        currentPage: page,
-        totalPages,
-        totalSongs,
-        limit,
-        hasNextPage: page < totalPages,
-        hasPrevPage: page > 1,
+        currentPage: result.page,
+        totalPages: result.totalPages,
+        totalSongs: result.totalDocs,
+        limit: result.limit,
+        hasNextPage: result.hasNextPage,
+        hasPrevPage: result.hasPrevPage,
       },
-      songs,
+      songs: result.docs,
     });
   } catch (error) {
     return handleError(res, error, "Fetch songs failed:");
   }
 };
+
 
 // Get song by slug
 export const getSongBySlug = async (req, res) => {
@@ -500,9 +510,9 @@ export const updateSong = async (req, res) => {
 
       song.artwork = externalArtworkUrl
         ? {
-            source: "external",
-            url: externalArtworkUrl,
-          }
+          source: "external",
+          url: externalArtworkUrl,
+        }
         : undefined;
     } else if (removeArtwork === "true") {
       if (oldArtworkKey) {
@@ -528,10 +538,11 @@ export const updateSong = async (req, res) => {
   }
 };
 
+
 // Delete song
 export const deleteSong = async (req, res) => {
   try {
-    const song = await Song.findByIdAndDelete(req.params.id);
+    const song = await Song.findById(req.params.id);
 
     if (!song) {
       return res.status(404).json({
@@ -540,7 +551,17 @@ export const deleteSong = async (req, res) => {
       });
     }
 
-    await cleanupFiles([song.artwork?.key, song.lyrics?.key]);
+    await song.deleteOne();
+
+    // Remove song from all categories.
+    await CategorySong.deleteMany({
+      songId: song._id,
+    });
+
+    await cleanupFiles([
+      song.artwork?.key,
+      song.lyrics?.key,
+    ]);
 
     return res.status(200).json({
       success: true,

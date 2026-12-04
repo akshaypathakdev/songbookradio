@@ -60,6 +60,10 @@ function Navbar() {
             Home
           </NavLink>
 
+          <NavLink to="/categories" className={navLinkClass}>
+            Categories
+          </NavLink>
+
           <NavLink
             to="/about"
             className={({ isActive }) =>

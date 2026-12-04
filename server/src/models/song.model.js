@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import mongooseAggregatePaginate from "mongoose-aggregate-paginate-v2";
 
 const songSchema = new mongoose.Schema(
   {
@@ -8,6 +9,7 @@ const songSchema = new mongoose.Schema(
       trim: true,
       maxlength: 200,
     },
+
     slug: {
       type: String,
       required: true,
@@ -16,24 +18,28 @@ const songSchema = new mongoose.Schema(
       trim: true,
       maxlength: 250,
     },
+
     language: {
       type: String,
       required: true,
       trim: true,
       maxlength: 50,
     },
+
     albumOrMovie: {
       type: String,
       trim: true,
       default: "",
       maxlength: 200,
     },
+
     musicDirector: {
       type: String,
       trim: true,
       default: "",
       maxlength: 150,
     },
+
     singers: {
       type: [
         {
@@ -44,39 +50,47 @@ const songSchema = new mongoose.Schema(
       ],
       required: true,
       validate: {
-        validator: (singers) => singers.length > 0 && singers.every(Boolean),
+        validator: (singers) =>
+          singers.length > 0 && singers.every(Boolean),
         message: "At least one valid singer is required.",
       },
     },
+
     artwork: {
       source: {
         type: String,
         enum: ["upload", "external"],
       },
+
       key: {
         type: String,
         trim: true,
       },
+
       url: {
         type: String,
         trim: true,
       },
+
       contentType: {
         type: String,
         default: "image/webp",
       },
     },
+
     lyrics: {
       key: {
         type: String,
         required: true,
         trim: true,
       },
+
       contentType: {
         type: String,
         default: "text/markdown",
       },
     },
+
     lyricist: {
       type: String,
       trim: true,
@@ -86,8 +100,10 @@ const songSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  },
+  }
 );
+
+songSchema.plugin(mongooseAggregatePaginate);
 
 const Song = mongoose.model("Song", songSchema);
 

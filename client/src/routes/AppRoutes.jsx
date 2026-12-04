@@ -18,6 +18,10 @@ import SongUploadPage from "../pages/Admin/SongUploadPage.jsx";
 import AllLyricsPage from "../pages/Admin/AllLyricsPage.jsx";
 import EditSongPage from "../pages/Admin/EditSongPage.jsx";
 
+import CategoriesPage from "../pages/Categories/CategoriesPage.jsx";
+import CategoryPage from "../pages/Categories/CategoryPage.jsx";
+import AdminCategoriesPage from "../pages/Admin/AdminCategoriesPage.jsx";
+
 function AdminLoginRoute() {
   const { isAuthenticated, loading, authError } = useAuth();
 
@@ -60,6 +64,8 @@ function AppRoutes() {
         <Route path="/search" element={<SearchPage />} />
         <Route path="/lyrics/:slug" element={<LyricsPage />} />
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/categories" element={<CategoriesPage />} />
+        <Route path="/categories/:slug" element={<CategoryPage />} />
       </Route>
 
       {/* Admin login */}
@@ -72,6 +78,7 @@ function AppRoutes() {
           <Route path="/admin/songs/new" element={<SongUploadPage />} />
           <Route path="/admin/songs" element={<AllLyricsPage />} />
           <Route path="/admin/songs/:slug/edit" element={<EditSongPage />} />
+          <Route path="/admin/categories" element={<AdminCategoriesPage />} />
         </Route>
       </Route>
 
