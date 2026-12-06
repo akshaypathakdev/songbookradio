@@ -1,14 +1,10 @@
 import mongoose from "mongoose";
 
 import {
-    categoryExists as checkCategoryExists,
-    createMembership,
-    deleteMembership,
-    findCategoryAndSong,
-    findLastSongInCategory,
-    findMembership,
+    addSongToCategory as addSong,
     getCategorySongs as fetchCategorySongs,
-} from "../repositories/categorySong.repository.js";
+    removeSongFromCategory as removeSong,
+} from "../services/categorySong.service.js";
 
 // Add an existing song to a category.
 export const addSongToCategory = async (req, res) => {
@@ -25,46 +21,32 @@ export const addSongToCategory = async (req, res) => {
             });
         }
 
-        const [category, song] = await findCategoryAndSong(categoryId, songId);
+        const result = await addSong(categoryId, songId);
 
-        if (!category) {
+        if (result.error === "category-not-found") {
             return res.status(404).json({
                 success: false,
                 message: "Category not found.",
             });
         }
 
-        if (!song) {
+        if (result.error === "song-not-found") {
             return res.status(404).json({
                 success: false,
                 message: "Song not found.",
             });
         }
 
-        // Prevent duplicate membership.
-        const existingMembership = await findMembership(categoryId, songId);
-
-        if (existingMembership) {
+        if (result.error === "membership-exists") {
             return res.status(409).json({
                 success: false,
                 message: "Song already belongs to this category.",
             });
         }
 
-        // Append the song to the end of the category.
-        const lastSong = await findLastSongInCategory(categoryId);
-
-        const position = lastSong ? lastSong.position + 1 : 0;
-
-        const categorySong = await createMembership({
-            categoryId,
-            songId,
-            position,
-        });
-
         return res.status(201).json({
             success: true,
-            data: categorySong,
+            data: result.categorySong,
             message: "Song added to category successfully.",
         });
     } catch (error) {
@@ -94,29 +76,14 @@ export const getCategorySongs = async (req, res) => {
             });
         }
 
-        const categoryExists = await checkCategoryExists(categoryId);
+        const result = await fetchCategorySongs(categoryId, req.query);
 
-        if (!categoryIsFound) {
+        if (!result) {
             return res.status(404).json({
                 success: false,
                 message: "Category not found.",
             });
         }
-
-        const page = Math.max(
-            1,
-            Number.parseInt(req.query.page, 10) || 1,
-        );
-
-        const limit = Math.min(
-            100,
-            Math.max(
-                1,
-                Number.parseInt(req.query.limit, 10) || 20,
-            ),
-        );
-
-        const result = await fetchCategorySongs(categoryId, page, limit);
 
         return res.status(200).json({
             success: true,
@@ -156,7 +123,7 @@ export const removeSongFromCategory = async (req, res) => {
             });
         }
 
-        const categorySong = await deleteMembership(categoryId, songId);
+        const categorySong = await removeSong(categoryId, songId);
 
         if (!categorySong) {
             return res.status(404).json({

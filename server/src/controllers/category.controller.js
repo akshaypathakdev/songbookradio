@@ -1,84 +1,10 @@
-import { randomUUID } from "node:crypto";
-
 import {
-    createCategory as saveNewCategory,
-    deleteCategoryWithMemberships,
-    findCategoryById,
-    findCategoryBySlug,
-    generateUniqueSlug,
-    getCategories as fetchCategories,
-    saveCategory,
-} from "../repositories/category.repository.js";
-import { uploadFile, deleteFile } from "../services/b2.service.js";
-
-// Escape special regex characters
-const escapeRegex = (value) => {
-    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-};
-
-// Validate category name
-const validateName = (name) => {
-    return typeof name === "string" && name.trim().length > 0;
-};
-
-// Validate external artwork URL
-const isValidArtworkUrl = (value) => {
-    try {
-        const url = new URL(value);
-
-        return (
-            ["http:", "https:"].includes(url.protocol) &&
-            !url.username &&
-            !url.password
-        );
-    } catch {
-        return false;
-    }
-};
-
-// Upload category artwork to B2
-const uploadArtwork = async (file, slug) => {
-    const extensions = {
-        "image/jpeg": ".jpg",
-        "image/png": ".png",
-        "image/webp": ".webp",
-    };
-
-    const extension = extensions[file.mimetype];
-
-    if (!extension) {
-        const error = new Error("Unsupported artwork format.");
-        error.statusCode = 400;
-        throw error;
-    }
-
-    const key = `categories/${slug}/artwork-${randomUUID()}${extension}`;
-
-    await uploadFile({
-        key,
-        body: file.buffer,
-        contentType: file.mimetype,
-    });
-
-    return {
-        source: "upload",
-        key,
-        contentType: file.mimetype,
-    };
-};
-
-// Safely delete old B2 files
-const cleanupFiles = async (keys) => {
-    for (const key of keys) {
-        if (!key) continue;
-
-        try {
-            await deleteFile(key);
-        } catch (error) {
-            console.error(`Failed to delete B2 file ${key}:`, error.message);
-        }
-    }
-};
+    createCategory as createCategoryService,
+    deleteCategory as deleteCategoryService,
+    getCategories as getCategoriesService,
+    getCategoryBySlug as getCategoryBySlugService,
+    updateCategory as updateCategoryService,
+} from "../services/category.service.js";
 
 // Handle common errors
 const handleError = (res, error, message) => {
@@ -113,66 +39,10 @@ const handleError = (res, error, message) => {
 
 // Create category
 export const createCategory = async (req, res) => {
-    let uploadedKey;
-
     try {
-        const { name, description, artworkUrl } = req.body;
-
-        if (!validateName(name)) {
-            return res.status(400).json({
-                success: false,
-                message: "Category name is required.",
-            });
-        }
-
-        const artworkUrlProvided = artworkUrl !== undefined;
-
-        if (
-            artworkUrlProvided &&
-            typeof artworkUrl !== "string"
-        ) {
-            return res.status(400).json({
-                success: false,
-                message: "Artwork URL must be a string.",
-            });
-        }
-
-        const externalArtworkUrl = artworkUrl?.trim() || "";
-
-        if (req.file && externalArtworkUrl) {
-            return res.status(400).json({
-                success: false,
-                message:
-                    "Provide either an artwork upload or an artwork URL, not both.",
-            });
-        }
-
-        if (externalArtworkUrl && !isValidArtworkUrl(externalArtworkUrl)) {
-            return res.status(400).json({
-                success: false,
-                message: "Please provide a valid HTTP or HTTPS artwork URL.",
-            });
-        }
-
-        const slug = await generateUniqueSlug(name.trim());
-
-        let artworkData;
-
-        if (req.file) {
-            artworkData = await uploadArtwork(req.file, slug);
-            uploadedKey = artworkData.key;
-        } else if (externalArtworkUrl) {
-            artworkData = {
-                source: "external",
-                url: externalArtworkUrl,
-            };
-        }
-
-        const category = await saveNewCategory({
-            name,
-            slug,
-            description,
-            artwork: artworkData,
+        const category = await createCategoryService({
+            body: req.body,
+            file: req.file,
         });
 
         return res.status(201).json({
@@ -181,7 +51,6 @@ export const createCategory = async (req, res) => {
             category,
         });
     } catch (error) {
-        await cleanupFiles([uploadedKey]);
         return handleError(res, error, "Create category failed:");
     }
 };
@@ -189,20 +58,7 @@ export const createCategory = async (req, res) => {
 // Fetch paginated categories with their song counts.
 export const getCategories = async (req, res) => {
     try {
-        const page = Math.max(
-            1,
-            Number.parseInt(req.query.page, 10) || 1,
-        );
-
-        const limit = Math.min(
-            100,
-            Math.max(
-                1,
-                Number.parseInt(req.query.limit, 10) || 10,
-            ),
-        );
-
-        const result = await fetchCategories(req.query.search, page, limit);
+        const result = await getCategoriesService(req.query);
 
         return res.status(200).json({
             success: true,
@@ -228,7 +84,7 @@ export const getCategories = async (req, res) => {
 // Get category by slug
 export const getCategoryBySlug = async (req, res) => {
     try {
-        const category = await findCategoryBySlug(req.params.slug);
+        const category = await getCategoryBySlugService(req.params.slug);
 
         if (!category) {
             return res.status(404).json({
@@ -248,10 +104,12 @@ export const getCategoryBySlug = async (req, res) => {
 
 // Update category
 export const updateCategory = async (req, res) => {
-    const uploadedKeys = [];
-
     try {
-        const category = await findCategoryById(req.params.id);
+        const category = await updateCategoryService({
+            id: req.params.id,
+            body: req.body,
+            file: req.file,
+        });
 
         if (!category) {
             return res.status(404).json({
@@ -259,120 +117,6 @@ export const updateCategory = async (req, res) => {
                 message: "Category not found.",
             });
         }
-
-        const { name, description, artworkUrl, removeArtwork } = req.body;
-
-        // Validate input before uploading anything to B2
-
-        if (name !== undefined && !validateName(name)) {
-            return res.status(400).json({
-                success: false,
-                message: "Category name cannot be empty.",
-            });
-        }
-
-        const artworkUrlProvided = artworkUrl !== undefined;
-
-        if (
-            artworkUrlProvided &&
-            typeof artworkUrl !== "string"
-        ) {
-            return res.status(400).json({
-                success: false,
-                message: "Artwork URL must be a string.",
-            });
-        }
-
-        const externalArtworkUrl = artworkUrl?.trim() || "";
-
-        if (req.file && artworkUrlProvided && externalArtworkUrl) {
-            return res.status(400).json({
-                success: false,
-                message:
-                    "Provide either an artwork upload or an artwork URL, not both.",
-            });
-        }
-
-        if (
-            artworkUrlProvided &&
-            externalArtworkUrl &&
-            !isValidArtworkUrl(externalArtworkUrl)
-        ) {
-            return res.status(400).json({
-                success: false,
-                message: "Please provide a valid HTTP or HTTPS artwork URL.",
-            });
-        }
-
-        if (
-            removeArtwork !== undefined &&
-            !["true", "false"].includes(removeArtwork)
-        ) {
-            return res.status(400).json({
-                success: false,
-                message: "Invalid removeArtwork value.",
-            });
-        }
-
-        if (
-            removeArtwork === "true" &&
-            (req.file || (artworkUrlProvided && externalArtworkUrl))
-        ) {
-            return res.status(400).json({
-                success: false,
-                message: "Artwork removal cannot be combined with new artwork.",
-            });
-        }
-
-        // Update metadata
-        if (name !== undefined) {
-            category.name = name.trim();
-            category.slug = await generateUniqueSlug(
-                name.trim(),
-                category._id
-            );
-        }
-
-        if (description !== undefined) {
-            category.description = description;
-        }
-
-        const oldKeys = [];
-        const oldArtworkKey = category.artwork?.key;
-
-        // Update artwork
-        if (req.file) {
-            const newArtwork = await uploadArtwork(req.file, category.slug);
-            uploadedKeys.push(newArtwork.key);
-
-            if (oldArtworkKey) {
-                oldKeys.push(oldArtworkKey);
-            }
-
-            category.artwork = newArtwork;
-        } else if (artworkUrlProvided) {
-            if (oldArtworkKey) {
-                oldKeys.push(oldArtworkKey);
-            }
-
-            category.artwork = externalArtworkUrl
-                ? {
-                    source: "external",
-                    url: externalArtworkUrl,
-                }
-                : undefined;
-        } else if (removeArtwork === "true") {
-            if (oldArtworkKey) {
-                oldKeys.push(oldArtworkKey);
-            }
-
-            category.artwork = undefined;
-        }
-
-        await saveCategory(category);
-
-        // Delete old artwork only after the database update succeeds
-        await cleanupFiles(oldKeys);
 
         return res.status(200).json({
             success: true,
@@ -380,7 +124,6 @@ export const updateCategory = async (req, res) => {
             category,
         });
     } catch (error) {
-        await cleanupFiles(uploadedKeys);
         return handleError(res, error, "Update category failed:");
     }
 };
@@ -388,7 +131,7 @@ export const updateCategory = async (req, res) => {
 // Delete category
 export const deleteCategory = async (req, res) => {
     try {
-        const category = await deleteCategoryWithMemberships(req.params.id);
+        const category = await deleteCategoryService(req.params.id);
 
         if (!category) {
             return res.status(404).json({
@@ -396,9 +139,6 @@ export const deleteCategory = async (req, res) => {
                 message: "Category not found.",
             });
         }
-
-        // Delete artwork after the database transaction succeeds
-        await cleanupFiles([category.artwork?.key]);
 
         return res.status(200).json({
             success: true,

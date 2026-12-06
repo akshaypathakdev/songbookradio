@@ -1,8 +1,5 @@
-import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
-import { findAdminByEmail } from "../repositories/auth.repository.js";
+import { loginAdmin } from "../services/auth.service.js";
 
-const JWT_EXPIRES_IN = "1d";
 const COOKIE_MAX_AGE = 24 * 60 * 60 * 1000;
 
 const cookieOptions = {
@@ -16,47 +13,7 @@ export const login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
 
-    if (
-      typeof email !== "string" ||
-      typeof password !== "string" ||
-      !email.trim() ||
-      !password
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: "Email and password are required.",
-      });
-    }
-
-    if (!process.env.JWT_SECRET) {
-      throw new Error("JWT_SECRET is not configured.");
-    }
-
-    const admin = await findAdminByEmail(email.trim().toLowerCase());
-
-    if (
-      !admin ||
-      !admin.passwordHash ||
-      !(await bcrypt.compare(password, admin.passwordHash))
-    ) {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid email or password.",
-      });
-    }
-
-    const token = jwt.sign(
-      {
-        id: admin._id.toString(),
-        email: admin.email,
-        role: admin.role,
-      },
-      process.env.JWT_SECRET,
-      {
-        algorithm: "HS256",
-        expiresIn: JWT_EXPIRES_IN,
-      },
-    );
+    const { token, admin } = await loginAdmin(email, password);
 
     res.cookie("adminToken", token, {
       ...cookieOptions,
@@ -72,6 +29,20 @@ export const login = async (req, res, next) => {
       },
     });
   } catch (error) {
+    if (error.statusCode === 400) {
+      return res.status(400).json({
+        success: false,
+        message: error.message,
+      });
+    }
+
+    if (error.statusCode === 401) {
+      return res.status(401).json({
+        success: false,
+        message: error.message,
+      });
+    }
+
     next(error);
   }
 };
