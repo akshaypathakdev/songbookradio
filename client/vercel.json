@@ -7,6 +7,10 @@
     {
       "source": "/sitemap.xml",
       "destination": "https://songbookradio-api.onrender.com/sitemap.xml"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }
