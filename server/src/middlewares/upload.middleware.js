@@ -3,7 +3,7 @@ import multer from "multer";
 import {
   fileFilter,
   uploadLimits,
-} from "../middlewares/validators/upload.validator.js";
+} from "./validators/upload.validator.js";
 
 const storage = multer.memoryStorage();
 

@@ -9,8 +9,8 @@ import {
 } from "../controllers/category.controller.js";
 import { getCategoryArtwork } from "../controllers/categoryFile.controller.js";
 
-import authMiddleware from "../middleware/auth.middleware.js";
-import upload from "../middleware/upload.middleware.js";
+import authMiddleware from "../middlewares/auth.middleware.js";
+import upload from "../middlewares/upload.middleware.js";
 import {
     validateCategoryId,
     validateCategoryListQuery,
