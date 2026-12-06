@@ -11,46 +11,6 @@ import {
 } from "../repositories/song.repository.js";
 import { deleteFile, uploadFile } from "./b2.service.js";
 
-// Parse singers from multipart form data
-const parseSingers = (singers) => {
-  if (typeof singers === "string") {
-    try {
-      singers = JSON.parse(singers);
-    } catch {
-      singers = [singers];
-    }
-  }
-
-  if (!Array.isArray(singers)) {
-    const error = new Error("Singers must be an array.");
-    error.statusCode = 400;
-    throw error;
-  }
-
-  if (singers.some((singer) => typeof singer !== "string" || !singer.trim())) {
-    const error = new Error("Singer names must be non-empty strings.");
-    error.statusCode = 400;
-    throw error;
-  }
-
-  return singers.map((singer) => singer.trim());
-};
-
-// Validate external artwork URL
-const isValidArtworkUrl = (value) => {
-  try {
-    const url = new URL(value);
-
-    return (
-      ["http:", "https:"].includes(url.protocol) &&
-      !url.username &&
-      !url.password
-    );
-  } catch {
-    return false;
-  }
-};
-
 // Upload lyrics to B2
 const uploadLyrics = async (lyrics, slug) => {
   const key = `songs/${slug}/lyrics-${randomUUID()}.md`;
@@ -76,12 +36,6 @@ const uploadArtwork = async (file, slug) => {
   };
 
   const extension = extensions[file.mimetype];
-
-  if (!extension) {
-    const error = new Error("Unsupported artwork format.");
-    error.statusCode = 400;
-    throw error;
-  }
 
   const key = `songs/${slug}/artwork-${randomUUID()}${extension}`;
 
@@ -127,36 +81,7 @@ export const createSong = async (body, file) => {
       artworkUrl,
     } = body;
 
-    const parsedSingers = parseSingers(singers);
-    const externalArtworkUrl = artworkUrl?.trim() || "";
-
-    if (parsedSingers.length === 0) {
-      const error = new Error("At least one singer is required.");
-      error.statusCode = 400;
-      throw error;
-    }
-
-    if (typeof lyrics !== "string" || !lyrics.trim()) {
-      const error = new Error("Lyrics are required.");
-      error.statusCode = 400;
-      throw error;
-    }
-
-    if (file && externalArtworkUrl) {
-      const error = new Error(
-        "Provide either an artwork upload or an artwork URL, not both.",
-      );
-      error.statusCode = 400;
-      throw error;
-    }
-
-    if (externalArtworkUrl && !isValidArtworkUrl(externalArtworkUrl)) {
-      const error = new Error(
-        "Please provide a valid HTTP or HTTPS artwork URL.",
-      );
-      error.statusCode = 400;
-      throw error;
-    }
+    const externalArtworkUrl = artworkUrl || "";
 
     const slug = await generateUniqueSlug(title);
 
@@ -181,7 +106,7 @@ export const createSong = async (body, file) => {
       language,
       albumOrMovie,
       musicDirector,
-      singers: parsedSingers,
+      singers,
       artwork: artworkData,
       lyrics: lyricsFile,
       lyricist,
@@ -194,31 +119,7 @@ export const createSong = async (body, file) => {
 
 // Get all songs with search and pagination
 export const getSongs = async (query) => {
-  const page = Math.max(1, parseInt(query.page, 10) || 1);
-
-  const limit = Math.min(
-    50,
-    Math.max(1, parseInt(query.limit, 10) || 10)
-  );
-
-  if (
-    query.search !== undefined &&
-    typeof query.search !== "string"
-  ) {
-    const error = new Error("Invalid search query.");
-    error.statusCode = 400;
-    throw error;
-  }
-
-  const search = query.search?.trim();
-
-  if (search && search.length > 100) {
-    const error = new Error("Search query cannot exceed 100 characters.");
-    error.statusCode = 400;
-    throw error;
-  }
-
-  return fetchSongs(search, page, limit);
+  return fetchSongs(query.search, query.page, query.limit);
 };
 
 
@@ -250,70 +151,8 @@ export const updateSong = async (id, body, file) => {
       removeArtwork,
     } = body;
 
-    // Validate all input before uploading anything to B2
-
-    let parsedSingers;
-
-    if (singers !== undefined) {
-      parsedSingers = parseSingers(singers);
-
-      if (parsedSingers.length === 0) {
-        const error = new Error("At least one singer is required.");
-        error.statusCode = 400;
-        throw error;
-      }
-    }
-
-    if (lyrics !== undefined) {
-      if (typeof lyrics !== "string" || !lyrics.trim()) {
-        const error = new Error("Lyrics cannot be empty.");
-        error.statusCode = 400;
-        throw error;
-      }
-    }
-
     const artworkUrlProvided = artworkUrl !== undefined;
-    const externalArtworkUrl = artworkUrl?.trim() || "";
-
-    if (file && artworkUrlProvided && externalArtworkUrl) {
-      const error = new Error(
-        "Provide either an artwork upload or an artwork URL, not both.",
-      );
-      error.statusCode = 400;
-      throw error;
-    }
-
-    if (
-      artworkUrlProvided &&
-      externalArtworkUrl &&
-      !isValidArtworkUrl(externalArtworkUrl)
-    ) {
-      const error = new Error(
-        "Please provide a valid HTTP or HTTPS artwork URL.",
-      );
-      error.statusCode = 400;
-      throw error;
-    }
-
-    if (
-      removeArtwork !== undefined &&
-      !["true", "false"].includes(removeArtwork)
-    ) {
-      const error = new Error("Invalid removeArtwork value.");
-      error.statusCode = 400;
-      throw error;
-    }
-
-    if (
-      removeArtwork === "true" &&
-      (file || (artworkUrlProvided && externalArtworkUrl))
-    ) {
-      const error = new Error(
-        "Artwork removal cannot be combined with new artwork.",
-      );
-      error.statusCode = 400;
-      throw error;
-    }
+    const externalArtworkUrl = artworkUrl || "";
 
     // Apply metadata changes
     if (title !== undefined) {
@@ -334,8 +173,8 @@ export const updateSong = async (id, body, file) => {
       }
     }
 
-    if (parsedSingers !== undefined) {
-      song.singers = parsedSingers;
+    if (singers !== undefined) {
+      song.singers = singers;
     }
 
     const oldKeys = [];

@@ -92,6 +92,13 @@ app.use((error, req, res, next) => {
     });
   }
 
+  if (error.code === "INVALID_FILE_TYPE") {
+    return res.status(400).json({
+      success: false,
+      message: error.message,
+    });
+  }
+
   // Request body errors
   if (error.type === "entity.too.large") {
     return res.status(413).json({

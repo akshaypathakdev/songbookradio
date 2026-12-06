@@ -1,5 +1,3 @@
-import mongoose from "mongoose";
-
 import {
     addSongToCategory as addSong,
     getCategorySongs as fetchCategorySongs,
@@ -10,16 +8,6 @@ import {
 export const addSongToCategory = async (req, res) => {
     try {
         const { categoryId, songId } = req.params;
-
-        if (
-            !mongoose.isValidObjectId(categoryId) ||
-            !mongoose.isValidObjectId(songId)
-        ) {
-            return res.status(400).json({
-                success: false,
-                message: "Invalid category or song ID.",
-            });
-        }
 
         const result = await addSong(categoryId, songId);
 
@@ -69,14 +57,7 @@ export const getCategorySongs = async (req, res) => {
     try {
         const { categoryId } = req.params;
 
-        if (!mongoose.isValidObjectId(categoryId)) {
-            return res.status(400).json({
-                success: false,
-                message: "Invalid category ID.",
-            });
-        }
-
-        const result = await fetchCategorySongs(categoryId, req.query);
+        const result = await fetchCategorySongs(categoryId, req.validatedQuery);
 
         if (!result) {
             return res.status(404).json({
@@ -112,16 +93,6 @@ export const getCategorySongs = async (req, res) => {
 export const removeSongFromCategory = async (req, res) => {
     try {
         const { categoryId, songId } = req.params;
-
-        if (
-            !mongoose.isValidObjectId(categoryId) ||
-            !mongoose.isValidObjectId(songId)
-        ) {
-            return res.status(400).json({
-                success: false,
-                message: "Invalid category or song ID.",
-            });
-        }
 
         const categorySong = await removeSong(categoryId, songId);
 

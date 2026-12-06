@@ -29,14 +29,7 @@ export const login = async (req, res, next) => {
       },
     });
   } catch (error) {
-    if (error.statusCode === 400) {
-      return res.status(400).json({
-        success: false,
-        message: error.message,
-      });
-    }
-
-    if (error.statusCode === 401) {
+    if (error.code === "INVALID_CREDENTIALS") {
       return res.status(401).json({
         success: false,
         message: error.message,

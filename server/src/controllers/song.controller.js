@@ -55,7 +55,7 @@ export const createSong = async (req, res) => {
 // Get all songs with search and pagination
 export const getSongs = async (req, res) => {
   try {
-    const result = await getSongsService(req.query);
+    const result = await getSongsService(req.validatedQuery);
 
     return res.status(200).json({
       success: true,

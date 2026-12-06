@@ -8,6 +8,7 @@ import {
 } from "../controllers/auth.controller.js";
 
 import authMiddleware from "../middleware/auth.middleware.js";
+import { validateLogin } from "../middlewares/validators/auth.validator.js";
 
 const router = express.Router();
 
@@ -25,7 +26,7 @@ const loginLimiter = rateLimit({
 });
 
 // Public route
-router.post("/login", loginLimiter, login);
+router.post("/login", loginLimiter, validateLogin, login);
 
 // Protected routes
 router.post("/logout", authMiddleware, logout);

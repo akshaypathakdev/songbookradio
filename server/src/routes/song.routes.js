@@ -17,14 +17,16 @@ import authMiddleware from "../middleware/auth.middleware.js";
 import upload from "../middleware/upload.middleware.js";
 
 import {
+  validateSongId,
   validateCreateSong,
+  validateSongListQuery,
   validateUpdateSong,
-} from "../middleware/songValidation.middleware.js";
+} from "../middlewares/validators/song.validator.js";
 
 const router = express.Router();
 
 // Public routes
-router.get("/", getSongs);
+router.get("/", validateSongListQuery, getSongs);
 router.get("/:slug/lyrics", getSongLyrics);
 router.get("/:slug/artwork", getSongArtwork);
 router.get("/:slug", getSongBySlug);
@@ -42,10 +44,11 @@ router.patch(
   "/:id",
   authMiddleware,
   upload.single("artwork"),
+  validateSongId,
   validateUpdateSong,
   updateSong,
 );
 
-router.delete("/:id", authMiddleware, deleteSong);
+router.delete("/:id", authMiddleware, validateSongId, deleteSong);
 
 export default router;

@@ -58,7 +58,7 @@ export const createCategory = async (req, res) => {
 // Fetch paginated categories with their song counts.
 export const getCategories = async (req, res) => {
     try {
-        const result = await getCategoriesService(req.query);
+        const result = await getCategoriesService(req.validatedQuery);
 
         return res.status(200).json({
             success: true,

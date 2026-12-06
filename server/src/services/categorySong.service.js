@@ -57,20 +57,7 @@ export const getCategorySongs = async (categoryId, query) => {
         return null;
     }
 
-    const page = Math.max(
-        1,
-        Number.parseInt(query.page, 10) || 1,
-    );
-
-    const limit = Math.min(
-        100,
-        Math.max(
-            1,
-            Number.parseInt(query.limit, 10) || 20,
-        ),
-    );
-
-    return fetchCategorySongs(categoryId, page, limit);
+    return fetchCategorySongs(categoryId, query.page, query.limit);
 };
 
 // Remove a song from a category.
