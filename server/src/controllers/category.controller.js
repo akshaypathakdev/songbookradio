@@ -1,41 +1,15 @@
 import { randomUUID } from "node:crypto";
-import mongoose from "mongoose";
 
-import Category from "../models/category.model.js";
-import CategorySong from "../models/categorySong.model.js";
+import {
+    createCategory as saveNewCategory,
+    deleteCategoryWithMemberships,
+    findCategoryById,
+    findCategoryBySlug,
+    generateUniqueSlug,
+    getCategories as fetchCategories,
+    saveCategory,
+} from "../repositories/category.repository.js";
 import { uploadFile, deleteFile } from "../services/b2.service.js";
-
-// Generate URL-friendly slug
-const generateSlug = (name) => {
-    return (
-        name
-            .normalize("NFC")
-            .toLowerCase()
-            .trim()
-            .replace(/[^\p{L}\p{N}\s-]/gu, "")
-            .replace(/\s+/g, "-")
-            .replace(/-+/g, "-")
-            .replace(/^-+|-+$/g, "") || "category"
-    );
-};
-
-// Generate unique slug
-const generateUniqueSlug = async (name, excludeId = null) => {
-    const baseSlug = generateSlug(name);
-    let slug = baseSlug;
-    let counter = 1;
-
-    while (
-        await Category.exists({
-            slug,
-            ...(excludeId && { _id: { $ne: excludeId } }),
-        })
-    ) {
-        slug = `${baseSlug}-${counter++}`;
-    }
-
-    return slug;
-};
 
 // Escape special regex characters
 const escapeRegex = (value) => {
@@ -194,7 +168,7 @@ export const createCategory = async (req, res) => {
             };
         }
 
-        const category = await Category.create({
+        const category = await saveNewCategory({
             name,
             slug,
             description,
@@ -228,82 +202,7 @@ export const getCategories = async (req, res) => {
             ),
         );
 
-        const pipeline = [];
-
-        // Search categories by name, slug, or description.
-        if (req.query.search?.trim()) {
-            const search = req.query.search.trim().replace(
-                /[.*+?^${}()|[\]\\]/g,
-                "\\$&",
-            );
-
-            pipeline.push({
-                $match: {
-                    $or: [
-                        { name: { $regex: search, $options: "i" } },
-                        { slug: { $regex: search, $options: "i" } },
-                        { description: { $regex: search, $options: "i" } },
-                    ],
-                },
-            });
-        }
-
-        // Count the songs belonging to each category.
-        pipeline.push(
-            {
-                $lookup: {
-                    from: CategorySong.collection.name,
-                    localField: "_id",
-                    foreignField: "categoryId",
-                    pipeline: [
-                        {
-                            $count: "count",
-                        },
-                    ],
-                    as: "songCountData",
-                },
-            },
-
-            {
-                $addFields: {
-                    songCount: {
-                        $ifNull: [
-                            {
-                                $arrayElemAt: [
-                                    "$songCountData.count",
-                                    0,
-                                ],
-                            },
-                            0,
-                        ],
-                    },
-                },
-            },
-
-            {
-                $project: {
-                    songCountData: 0,
-                },
-            },
-
-            // Newest categories first.
-            {
-                $sort: {
-                    createdAt: -1,
-                    _id: -1,
-                },
-            },
-        );
-
-        const aggregate = Category.aggregate(pipeline);
-
-        const result = await Category.aggregatePaginate(
-            aggregate,
-            {
-                page,
-                limit,
-            },
-        );
+        const result = await fetchCategories(req.query.search, page, limit);
 
         return res.status(200).json({
             success: true,
@@ -329,9 +228,7 @@ export const getCategories = async (req, res) => {
 // Get category by slug
 export const getCategoryBySlug = async (req, res) => {
     try {
-        const category = await Category.findOne({
-            slug: req.params.slug,
-        });
+        const category = await findCategoryBySlug(req.params.slug);
 
         if (!category) {
             return res.status(404).json({
@@ -354,7 +251,7 @@ export const updateCategory = async (req, res) => {
     const uploadedKeys = [];
 
     try {
-        const category = await Category.findById(req.params.id);
+        const category = await findCategoryById(req.params.id);
 
         if (!category) {
             return res.status(404).json({
@@ -472,7 +369,7 @@ export const updateCategory = async (req, res) => {
             category.artwork = undefined;
         }
 
-        await category.save();
+        await saveCategory(category);
 
         // Delete old artwork only after the database update succeeds
         await cleanupFiles(oldKeys);
@@ -490,29 +387,8 @@ export const updateCategory = async (req, res) => {
 
 // Delete category
 export const deleteCategory = async (req, res) => {
-    const session = await mongoose.startSession();
-
     try {
-        let category;
-
-        // Delete category and memberships atomically
-        await session.withTransaction(async () => {
-            category = await Category.findById(req.params.id).session(session);
-
-            if (!category) {
-                return;
-            }
-
-            await CategorySong.deleteMany(
-                { categoryId: category._id },
-                { session }
-            );
-
-            await Category.deleteOne(
-                { _id: category._id },
-                { session }
-            );
-        });
+        const category = await deleteCategoryWithMemberships(req.params.id);
 
         if (!category) {
             return res.status(404).json({
@@ -530,7 +406,5 @@ export const deleteCategory = async (req, res) => {
         });
     } catch (error) {
         return handleError(res, error, "Delete category failed:");
-    } finally {
-        await session.endSession();
     }
 };

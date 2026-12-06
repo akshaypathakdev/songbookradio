@@ -1,6 +1,6 @@
 import { pipeline } from "node:stream/promises";
 
-import Song from "../models/song.model.js";
+import { findSongBySlug } from "../repositories/songFile.repository.js";
 import { getFile } from "../services/b2.service.js";
 
 const streamSongFile = async (req, res, song, field) => {
@@ -40,7 +40,7 @@ const streamSongFile = async (req, res, song, field) => {
 // Get lyrics
 export const getSongLyrics = async (req, res) => {
   try {
-    const song = await Song.findOne({ slug: req.params.slug });
+    const song = await findSongBySlug(req.params.slug);
 
     if (!song) {
       return res.status(404).json({
@@ -63,7 +63,7 @@ export const getSongLyrics = async (req, res) => {
 // Get artwork
 export const getSongArtwork = async (req, res) => {
   try {
-    const song = await Song.findOne({ slug: req.params.slug });
+    const song = await findSongBySlug(req.params.slug);
 
     if (!song?.artwork) {
       return res.status(404).json({

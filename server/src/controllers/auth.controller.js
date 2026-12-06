@@ -1,6 +1,6 @@
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import Admin from "../models/admin.model.js";
+import { findAdminByEmail } from "../repositories/auth.repository.js";
 
 const JWT_EXPIRES_IN = "1d";
 const COOKIE_MAX_AGE = 24 * 60 * 60 * 1000;
@@ -32,9 +32,7 @@ export const login = async (req, res, next) => {
       throw new Error("JWT_SECRET is not configured.");
     }
 
-    const admin = await Admin.findOne({
-      email: email.trim().toLowerCase(),
-    }).select("+passwordHash");
+    const admin = await findAdminByEmail(email.trim().toLowerCase());
 
     if (
       !admin ||

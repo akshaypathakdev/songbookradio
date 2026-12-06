@@ -1,45 +1,15 @@
 import { randomUUID } from "node:crypto";
 
-import Song from "../models/song.model.js";
+import {
+  createSong as saveNewSong,
+  deleteSongAndMemberships,
+  findSongById,
+  findSongBySlug,
+  generateUniqueSlug,
+  getSongs as fetchSongs,
+  saveSong,
+} from "../repositories/song.repository.js";
 import { uploadFile, deleteFile } from "../services/b2.service.js";
-import CategorySong from "../models/categorySong.model.js";
-
-// Generate URL-friendly slug
-const generateSlug = (title) => {
-  return (
-    title
-      .normalize("NFC")
-      .toLowerCase()
-      .trim()
-      .replace(/[^\p{L}\p{N}\s-]/gu, "")
-      .replace(/\s+/g, "-")
-      .replace(/-+/g, "-")
-      .replace(/^-+|-+$/g, "") || "song"
-  );
-};
-
-// Generate unique slug
-const generateUniqueSlug = async (title, excludeId = null) => {
-  const baseSlug = generateSlug(title);
-  let slug = baseSlug;
-  let counter = 1;
-
-  while (
-    await Song.exists({
-      slug,
-      ...(excludeId && { _id: { $ne: excludeId } }),
-    })
-  ) {
-    slug = `${baseSlug}-${counter++}`;
-  }
-
-  return slug;
-};
-
-// Escape special regex characters
-const escapeRegex = (value) => {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-};
 
 // Parse singers from multipart form data
 const parseSingers = (singers) => {
@@ -237,7 +207,7 @@ export const createSong = async (req, res) => {
       };
     }
 
-    const song = await Song.create({
+    const song = await saveNewSong({
       title,
       slug,
       language,
@@ -289,39 +259,7 @@ export const getSongs = async (req, res) => {
       });
     }
 
-    const filter = search
-      ? {
-        $or: [
-          { title: { $regex: escapeRegex(search), $options: "i" } },
-          { singers: { $regex: escapeRegex(search), $options: "i" } },
-          { albumOrMovie: { $regex: escapeRegex(search), $options: "i" } },
-          { musicDirector: { $regex: escapeRegex(search), $options: "i" } },
-          { lyricist: { $regex: escapeRegex(search), $options: "i" } },
-        ],
-      }
-      : {};
-
-    const aggregate = Song.aggregate([
-      {
-        $match: filter,
-      },
-      {
-        $sort: {
-          createdAt: -1,
-          _id: -1,
-        },
-      },
-      {
-        $project: {
-          lyrics: 0,
-        },
-      },
-    ]);
-
-    const result = await Song.aggregatePaginate(aggregate, {
-      page,
-      limit,
-    });
+    const result = await fetchSongs(search, page, limit);
 
     return res.status(200).json({
       success: true,
@@ -344,7 +282,7 @@ export const getSongs = async (req, res) => {
 // Get song by slug
 export const getSongBySlug = async (req, res) => {
   try {
-    const song = await Song.findOne({ slug: req.params.slug });
+    const song = await findSongBySlug(req.params.slug);
 
     if (!song) {
       return res.status(404).json({
@@ -367,7 +305,7 @@ export const updateSong = async (req, res) => {
   const uploadedKeys = [];
 
   try {
-    const song = await Song.findById(req.params.id);
+    const song = await findSongById(req.params.id);
 
     if (!song) {
       return res.status(404).json({
@@ -522,7 +460,7 @@ export const updateSong = async (req, res) => {
       song.artwork = undefined;
     }
 
-    await song.save();
+    await saveSong(song);
 
     // Delete old files only after the database update succeeds
     await cleanupFiles(oldKeys);
@@ -542,7 +480,7 @@ export const updateSong = async (req, res) => {
 // Delete song
 export const deleteSong = async (req, res) => {
   try {
-    const song = await Song.findById(req.params.id);
+    const song = await deleteSongAndMemberships(req.params.id);
 
     if (!song) {
       return res.status(404).json({
@@ -550,13 +488,6 @@ export const deleteSong = async (req, res) => {
         message: "Song not found.",
       });
     }
-
-    await song.deleteOne();
-
-    // Remove song from all categories.
-    await CategorySong.deleteMany({
-      songId: song._id,
-    });
 
     await cleanupFiles([
       song.artwork?.key,

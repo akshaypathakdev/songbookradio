@@ -1,6 +1,6 @@
 import { pipeline } from "node:stream/promises";
 
-import Category from "../models/category.model.js";
+import { findCategoryBySlug } from "../repositories/categoryFile.repository.js";
 import { getFile } from "../services/b2.service.js";
 
 const streamCategoryArtwork = async (res, category) => {
@@ -40,9 +40,7 @@ const streamCategoryArtwork = async (res, category) => {
 // Get category artwork
 export const getCategoryArtwork = async (req, res) => {
     try {
-        const category = await Category.findOne({
-            slug: req.params.slug,
-        });
+        const category = await findCategoryBySlug(req.params.slug);
 
         if (!category?.artwork) {
             return res.status(404).json({

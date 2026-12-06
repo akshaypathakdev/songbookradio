@@ -1,8 +1,14 @@
 import mongoose from "mongoose";
 
-import Category from "../models/category.model.js";
-import Song from "../models/song.model.js";
-import CategorySong from "../models/categorySong.model.js";
+import {
+    categoryExists as checkCategoryExists,
+    createMembership,
+    deleteMembership,
+    findCategoryAndSong,
+    findLastSongInCategory,
+    findMembership,
+    getCategorySongs as fetchCategorySongs,
+} from "../repositories/categorySong.repository.js";
 
 // Add an existing song to a category.
 export const addSongToCategory = async (req, res) => {
@@ -19,10 +25,7 @@ export const addSongToCategory = async (req, res) => {
             });
         }
 
-        const [category, song] = await Promise.all([
-            Category.findById(categoryId),
-            Song.findById(songId),
-        ]);
+        const [category, song] = await findCategoryAndSong(categoryId, songId);
 
         if (!category) {
             return res.status(404).json({
@@ -39,10 +42,7 @@ export const addSongToCategory = async (req, res) => {
         }
 
         // Prevent duplicate membership.
-        const existingMembership = await CategorySong.exists({
-            categoryId,
-            songId,
-        });
+        const existingMembership = await findMembership(categoryId, songId);
 
         if (existingMembership) {
             return res.status(409).json({
@@ -52,13 +52,11 @@ export const addSongToCategory = async (req, res) => {
         }
 
         // Append the song to the end of the category.
-        const lastSong = await CategorySong.findOne({ categoryId })
-            .sort({ position: -1 })
-            .select("position");
+        const lastSong = await findLastSongInCategory(categoryId);
 
         const position = lastSong ? lastSong.position + 1 : 0;
 
-        const categorySong = await CategorySong.create({
+        const categorySong = await createMembership({
             categoryId,
             songId,
             position,
@@ -96,11 +94,9 @@ export const getCategorySongs = async (req, res) => {
             });
         }
 
-        const categoryExists = await Category.exists({
-            _id: categoryId,
-        });
+        const categoryExists = await checkCategoryExists(categoryId);
 
-        if (!categoryExists) {
+        if (!categoryIsFound) {
             return res.status(404).json({
                 success: false,
                 message: "Category not found.",
@@ -120,64 +116,7 @@ export const getCategorySongs = async (req, res) => {
             ),
         );
 
-        const aggregate = CategorySong.aggregate([
-            {
-                $match: {
-                    categoryId: new mongoose.Types.ObjectId(categoryId),
-                },
-            },
-
-            // Preserve the category's custom song order.
-            {
-                $sort: {
-                    position: 1,
-                    _id: 1,
-                },
-            },
-
-            // Join the actual Song documents.
-            {
-                $lookup: {
-                    from: Song.collection.name,
-                    localField: "songId",
-                    foreignField: "_id",
-                    as: "song",
-                },
-            },
-
-            {
-                $unwind: "$song",
-            },
-
-            // Exclude lyrics from the listing response.
-            {
-                $project: {
-                    _id: 0,
-                    position: 1,
-                    song: {
-                        _id: "$song._id",
-                        title: "$song.title",
-                        slug: "$song.slug",
-                        language: "$song.language",
-                        albumOrMovie: "$song.albumOrMovie",
-                        musicDirector: "$song.musicDirector",
-                        singers: "$song.singers",
-                        artwork: "$song.artwork",
-                        lyricist: "$song.lyricist",
-                        createdAt: "$song.createdAt",
-                        updatedAt: "$song.updatedAt",
-                    },
-                },
-            },
-        ]);
-
-        const result = await CategorySong.aggregatePaginate(
-            aggregate,
-            {
-                page,
-                limit,
-            },
-        );
+        const result = await fetchCategorySongs(categoryId, page, limit);
 
         return res.status(200).json({
             success: true,
@@ -217,10 +156,7 @@ export const removeSongFromCategory = async (req, res) => {
             });
         }
 
-        const categorySong = await CategorySong.findOneAndDelete({
-            categoryId,
-            songId,
-        });
+        const categorySong = await deleteMembership(categoryId, songId);
 
         if (!categorySong) {
             return res.status(404).json({

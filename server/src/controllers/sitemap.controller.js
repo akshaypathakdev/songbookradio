@@ -1,4 +1,4 @@
-import Song from "../models/song.model.js";
+import { findSongsForSitemap } from "../repositories/sitemap.repository.js";
 
 const SITE_URL = process.env.SITE_URL.replace(/\/+$/, "");
 
@@ -13,10 +13,7 @@ const escapeXml = (value) => {
 
 export const getSitemap = async (req, res, next) => {
   try {
-    const songs = await Song.find()
-      .select("slug updatedAt")
-      .sort({ updatedAt: -1 })
-      .lean();
+    const songs = await findSongsForSitemap();
 
     const staticUrls = [`${SITE_URL}/`, `${SITE_URL}/about`];
 
