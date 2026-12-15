@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 
 import CategoryGrid from "../../features/categories/components/CategoryGrid.jsx";
 import { getCategories } from "../../features/categories/services/categoryService.js";
+import Seo from "../../components/seo/Seo.jsx";
+import { SITE_URL } from "../../components/seo/seoConstants.js";
 
 const PAGE_LIMIT = 12;
 
@@ -9,7 +12,10 @@ function CategoriesPage() {
   const [categories, setCategories] = useState([]);
   const [pagination, setPagination] = useState(null);
 
-  const [page, setPage] = useState(1);
+  const [searchParams] = useSearchParams();
+  const requestedPage = Number(searchParams.get("page"));
+  const page =
+    Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -37,7 +43,35 @@ function CategoriesPage() {
   }, [fetchCategories]);
 
   return (
-    <main className="mx-auto min-h-screen max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <>
+      <Seo
+        title={
+          page > 1
+            ? `Browse Song Categories - Page ${page} | SongBookRadio`
+            : "Browse Song Categories | SongBookRadio"
+        }
+        description="Explore curated song collections on SongBookRadio and discover lyrics from artists and music you love."
+        canonicalPath={page > 1 ? `/categories?page=${page}` : "/categories"}
+        structuredData={{
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: "Home",
+              item: `${SITE_URL}/`,
+            },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: "Categories",
+              item: `${SITE_URL}/categories`,
+            },
+          ],
+        }}
+      />
+      <div className="mx-auto min-h-screen max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       {/* Header */}
       <section className="mb-10">
         <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-primary">
@@ -84,33 +118,51 @@ function CategoriesPage() {
 
           {/* Pagination */}
           {pagination?.totalPages > 1 && (
-            <div className="mt-10 flex items-center justify-center gap-5">
-              <button
-                type="button"
-                disabled={!pagination.hasPrevPage}
-                onClick={() => setPage((current) => current - 1)}
-                className="rounded-lg border border-border px-4 py-2 text-sm transition hover:border-primary disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                Previous
-              </button>
+            <nav
+              aria-label="Category pagination"
+              className="mt-10 flex flex-wrap items-center justify-center gap-5"
+            >
+              {pagination.hasPrevPage ? (
+                <Link
+                  to={page === 2 ? "/categories" : `/categories?page=${page - 1}`}
+                  className="rounded-lg border border-border px-4 py-2 text-sm transition hover:border-primary"
+                >
+                  Previous categories
+                </Link>
+              ) : (
+                <span
+                  aria-disabled="true"
+                  className="rounded-lg border border-border px-4 py-2 text-sm opacity-40"
+                >
+                  Previous categories
+                </span>
+              )}
 
               <span className="text-sm text-muted">
                 Page {pagination.page} of {pagination.totalPages}
               </span>
 
-              <button
-                type="button"
-                disabled={!pagination.hasNextPage}
-                onClick={() => setPage((current) => current + 1)}
-                className="rounded-lg border border-border px-4 py-2 text-sm transition hover:border-primary disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                Next
-              </button>
-            </div>
+              {pagination.hasNextPage ? (
+                <Link
+                  to={`/categories?page=${page + 1}`}
+                  className="rounded-lg border border-border px-4 py-2 text-sm transition hover:border-primary"
+                >
+                  Next categories
+                </Link>
+              ) : (
+                <span
+                  aria-disabled="true"
+                  className="rounded-lg border border-border px-4 py-2 text-sm opacity-40"
+                >
+                  Next categories
+                </span>
+              )}
+            </nav>
           )}
         </>
       )}
-    </main>
+      </div>
+    </>
   );
 }
 

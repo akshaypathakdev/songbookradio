@@ -12,7 +12,7 @@ function CategoryCard({ category }) {
 
   return (
     <Link
-      to={`/categories/${category.slug}`}
+      to={`/categories/${encodeURIComponent(category.slug)}`}
       className="group overflow-hidden rounded-2xl border border-border bg-surface p-3 transition duration-300 hover:-translate-y-1 hover:border-primary/50"
     >
       <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-secondary">
@@ -25,7 +25,7 @@ function CategoryCard({ category }) {
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center">
-            <Music2 size={48} className="text-muted" />
+            <Music2 size={48} className="text-muted" aria-hidden="true" />
           </div>
         )}
 

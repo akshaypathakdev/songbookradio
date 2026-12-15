@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { LoaderCircle, Music2 } from "lucide-react";
 
 import SongCard from "../../features/songs/components/SongCard.jsx";
@@ -8,6 +8,8 @@ import {
   getCategorySongs,
 } from "../../features/categories/services/categoryService.js";
 import api from "../../services/api.js";
+import Seo from "../../components/seo/Seo.jsx";
+import { SITE_URL } from "../../components/seo/seoConstants.js";
 
 const PAGE_LIMIT = 20;
 
@@ -18,16 +20,24 @@ function CategoryPage() {
   const [songs, setSongs] = useState([]);
   const [pagination, setPagination] = useState(null);
 
-  const [page, setPage] = useState(1);
+  const [searchParams] = useSearchParams();
+  const requestedPage = Number(searchParams.get("page"));
+  const page =
+    Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [notFound, setNotFound] = useState(false);
+  const categoryPath = `/categories/${encodeURIComponent(slug)}`;
+  const canonicalPath =
+    page > 1 ? `${categoryPath}?page=${page}` : categoryPath;
 
-  const fetchCategory = useCallback(async () => {
+  const fetchCategory = useCallback(async (signal) => {
     try {
       setLoading(true);
       setError("");
+      setNotFound(false);
 
-      const categoryResponse = await getCategoryBySlug(slug);
+      const categoryResponse = await getCategoryBySlug(slug, { signal });
 
       // Support the category response shapes used by the API.
       const categoryData =
@@ -43,24 +53,34 @@ function CategoryPage() {
       const songsResponse = await getCategorySongs(categoryData._id, {
         page,
         limit: PAGE_LIMIT,
-      });
+      }, { signal });
 
+      if (signal?.aborted) return;
       setCategory(categoryData);
       setSongs(songsResponse?.data?.songs || []);
       setPagination(songsResponse?.data?.pagination || null);
     } catch (error) {
+      if (signal?.aborted) return;
+      setNotFound(
+        error.response?.status === 404 || error.message === "Category not found.",
+      );
       setError(
         error.response?.data?.message ||
           error.message ||
           "Unable to load this category.",
       );
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) {
+        setLoading(false);
+      }
     }
   }, [slug, page]);
 
   useEffect(() => {
-    fetchCategory();
+    const controller = new AbortController();
+    fetchCategory(controller.signal);
+
+    return () => controller.abort();
   }, [fetchCategory]);
 
   const getArtworkUrl = () => {
@@ -79,43 +99,98 @@ function CategoryPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <LoaderCircle
-          size={28}
-          className="animate-spin text-primary"
-          aria-label="Loading category"
+      <>
+        <Seo
+          title="Song Collection | SongBookRadio"
+          description="Explore songs and lyrics in this collection on SongBookRadio."
+          canonicalPath={canonicalPath}
         />
-      </div>
+        <div className="flex min-h-[60vh] items-center justify-center">
+          <LoaderCircle
+            size={28}
+            className="animate-spin text-primary"
+            aria-label="Loading category"
+          />
+        </div>
+      </>
     );
   }
 
   if (error || !category) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4 text-center">
-        <p className="text-sm text-red-400">{error || "Category not found."}</p>
+      <>
+        <Seo
+          title={`${notFound ? "Collection Not Found" : "Unable to Load Collection"} | SongBookRadio`}
+          description="This song collection could not be found on SongBookRadio."
+          canonicalPath={canonicalPath}
+          robots={notFound ? "noindex,follow" : "index,follow"}
+        />
+        <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4 text-center">
+          <p className="text-sm text-red-400">{error || "Category not found."}</p>
 
-        <button
-          type="button"
-          onClick={fetchCategory}
-          className="text-sm font-medium text-primary hover:text-accent"
-        >
-          Try again
-        </button>
+          {!notFound && (
+            <button
+              type="button"
+              onClick={() => fetchCategory()}
+              className="text-sm font-medium text-primary hover:text-accent"
+            >
+              Try again
+            </button>
+          )}
 
-        <Link
-          to="/categories"
-          className="text-sm text-muted hover:text-foreground"
-        >
-          Browse categories
-        </Link>
-      </div>
+          <Link
+            to="/categories"
+            className="text-sm text-muted hover:text-foreground"
+          >
+            Browse categories
+          </Link>
+        </div>
+      </>
     );
   }
 
   const artworkUrl = getArtworkUrl();
 
   return (
-    <main className="mx-auto min-h-screen max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <>
+      <Seo
+        title={`${category.name} Songs and Lyrics${page > 1 ? ` - Page ${page}` : ""} | SongBookRadio`}
+        description={
+          category.description ||
+          `Explore songs and lyrics in the ${category.name} collection on SongBookRadio.`
+        }
+        canonicalPath={
+          page > 1
+            ? `/categories/${encodeURIComponent(category.slug)}?page=${page}`
+            : `/categories/${encodeURIComponent(category.slug)}`
+        }
+        image={artworkUrl || undefined}
+        structuredData={{
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: "Home",
+              item: `${SITE_URL}/`,
+            },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: "Categories",
+              item: `${SITE_URL}/categories`,
+            },
+            {
+              "@type": "ListItem",
+              position: 3,
+              name: category.name,
+              item: `${SITE_URL}/categories/${encodeURIComponent(category.slug)}`,
+            },
+          ],
+        }}
+      />
+      <div className="mx-auto min-h-screen max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <Link
         to="/categories"
         className="text-sm text-muted transition hover:text-primary"
@@ -133,10 +208,12 @@ function CategoryPage() {
                 src={artworkUrl}
                 alt={`${category.name} artwork`}
                 className="h-full w-full object-cover"
+                width="128"
+                height="128"
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center">
-                <Music2 size={32} className="text-muted" />
+                <Music2 size={32} className="text-muted" aria-hidden="true" />
               </div>
             )}
           </div>
@@ -194,32 +271,54 @@ function CategoryPage() {
 
         {/* Pagination */}
         {pagination?.totalPages > 1 && (
-          <div className="mt-10 flex items-center justify-center gap-5">
-            <button
-              type="button"
-              disabled={!pagination.hasPrevPage}
-              onClick={() => setPage((current) => current - 1)}
-              className="rounded-lg border border-border px-4 py-2 text-sm transition hover:border-primary disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Previous
-            </button>
+          <nav
+            aria-label="Song pagination"
+            className="mt-10 flex flex-wrap items-center justify-center gap-5"
+          >
+            {pagination.hasPrevPage ? (
+              <Link
+                to={
+                  page === 2
+                    ? categoryPath
+                    : `${categoryPath}?page=${page - 1}`
+                }
+                className="rounded-lg border border-border px-4 py-2 text-sm transition hover:border-primary"
+              >
+                Previous songs
+              </Link>
+            ) : (
+              <span
+                aria-disabled="true"
+                className="rounded-lg border border-border px-4 py-2 text-sm opacity-40"
+              >
+                Previous songs
+              </span>
+            )}
 
             <span className="text-sm text-muted">
               Page {pagination.page} of {pagination.totalPages}
             </span>
 
-            <button
-              type="button"
-              disabled={!pagination.hasNextPage}
-              onClick={() => setPage((current) => current + 1)}
-              className="rounded-lg border border-border px-4 py-2 text-sm transition hover:border-primary disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Next
-            </button>
-          </div>
+            {pagination.hasNextPage ? (
+              <Link
+                to={`${categoryPath}?page=${page + 1}`}
+                className="rounded-lg border border-border px-4 py-2 text-sm transition hover:border-primary"
+              >
+                Next songs
+              </Link>
+            ) : (
+              <span
+                aria-disabled="true"
+                className="rounded-lg border border-border px-4 py-2 text-sm opacity-40"
+              >
+                Next songs
+              </span>
+            )}
+          </nav>
         )}
       </section>
-    </main>
+      </div>
+    </>
   );
 }
 

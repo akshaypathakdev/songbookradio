@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 
 import MainLayout from "../layouts/MainLayout.jsx";
@@ -8,7 +9,6 @@ import { useAuth } from "../context/AuthContext.jsx";
 
 import HomePage from "../pages/Home/HomePage.jsx";
 import SearchPage from "../pages/Search/SearchPage.jsx";
-import LyricsPage from "../pages/Lyrics/LyricsPage.jsx";
 import AboutPage from "../pages/About/AboutPage.jsx";
 import NotFoundPage from "../pages/NotFound/NotFoundPage.jsx";
 
@@ -21,6 +21,19 @@ import EditSongPage from "../pages/Admin/EditSongPage.jsx";
 import CategoriesPage from "../pages/Categories/CategoriesPage.jsx";
 import CategoryPage from "../pages/Categories/CategoryPage.jsx";
 import AdminCategoriesPage from "../pages/Admin/AdminCategoriesPage.jsx";
+
+const LyricsPage = lazy(() => import("../pages/Lyrics/LyricsPage.jsx"));
+
+function PageLoading() {
+  return (
+    <div
+      className="flex min-h-[60vh] items-center justify-center text-muted"
+      role="status"
+    >
+      Loading page...
+    </div>
+  );
+}
 
 function AdminLoginRoute() {
   const { isAuthenticated, loading, authError } = useAuth();
@@ -62,7 +75,14 @@ function AppRoutes() {
       <Route element={<MainLayout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/search" element={<SearchPage />} />
-        <Route path="/lyrics/:slug" element={<LyricsPage />} />
+        <Route
+          path="/lyrics/:slug"
+          element={
+            <Suspense fallback={<PageLoading />}>
+              <LyricsPage />
+            </Suspense>
+          }
+        />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/categories" element={<CategoriesPage />} />
         <Route path="/categories/:slug" element={<CategoryPage />} />

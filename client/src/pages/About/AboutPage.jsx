@@ -1,5 +1,6 @@
 import { Music2, Search, BookOpen, Heart } from "lucide-react";
 import { Link } from "react-router-dom";
+import Seo from "../../components/seo/Seo.jsx";
 
 const features = [
   {
@@ -25,6 +26,11 @@ const features = [
 function AboutPage() {
   return (
     <div>
+      <Seo
+        title="About SongBookRadio | Discover Music and Lyrics"
+        description="Learn about SongBookRadio, a place to discover songs, artists, and the lyrics that make music meaningful."
+        canonicalPath="/about"
+      />
       {/* Hero */}
       <section
         aria-labelledby="about-heading"

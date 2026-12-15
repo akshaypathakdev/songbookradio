@@ -8,8 +8,8 @@ export const getCategories = async (params = {}) => {
 };
 
 // Public: Fetch a category by slug.
-export const getCategoryBySlug = async (slug) => {
-    const response = await api.get(`/categories/${slug}`);
+export const getCategoryBySlug = async (slug, config = {}) => {
+    const response = await api.get(`/categories/${slug}`, config);
     return response.data;
 };
 
@@ -36,10 +36,10 @@ export const deleteCategory = async (categoryId) => {
 };
 
 // Public: Fetch songs belonging to a category.
-export const getCategorySongs = async (categoryId, params = {}) => {
+export const getCategorySongs = async (categoryId, params = {}, config = {}) => {
     const response = await api.get(
         `/categories/${categoryId}/songs`,
-        { params },
+        { params, ...config },
     );
 
     return response.data;

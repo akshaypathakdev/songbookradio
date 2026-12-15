@@ -4,6 +4,7 @@ import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { FolderOpen, LayoutDashboard, LogOut, Music2 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext.jsx";
+import Seo from "../components/seo/Seo.jsx";
 
 function AdminLayout() {
   const { logout } = useAuth();
@@ -46,6 +47,12 @@ function AdminLayout() {
 
   return (
     <div className="min-h-screen bg-background">
+      <Seo
+        title="Admin | SongBookRadio"
+        description="SongBookRadio administrator dashboard."
+        canonicalPath="/admin"
+        robots="noindex,nofollow"
+      />
       {/* Admin Header */}
       <header className="border-b border-border bg-surface">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">

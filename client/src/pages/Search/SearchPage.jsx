@@ -5,6 +5,7 @@ import api from "../../services/api.js";
 import SearchBar from "../../features/songs/components/SearchBar.jsx";
 import SearchResults from "../../features/songs/components/SearchResults.jsx";
 import CategoryCard from "../../features/categories/components/CategoryCard.jsx";
+import Seo from "../../components/seo/Seo.jsx";
 
 function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -131,7 +132,18 @@ function SearchPage() {
   );
 
   return (
-    <main className="mx-auto min-h-[70vh] max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <>
+      <Seo
+        title={
+          query
+            ? `Search results for "${query}" | SongBookRadio`
+            : "Search Songs | SongBookRadio"
+        }
+        description="Search songs by title or artist and discover lyrics and curated music collections on SongBookRadio."
+        canonicalPath="/search"
+        robots={query ? "noindex,follow" : "index,follow"}
+      />
+      <div className="mx-auto min-h-[70vh] max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-3xl">
         <h1 className="text-3xl font-bold tracking-tight text-foreground">
           Search Songs
@@ -224,7 +236,8 @@ function SearchPage() {
           </div>
         )}
       </section>
-    </main>
+      </div>
+    </>
   );
 }
 
