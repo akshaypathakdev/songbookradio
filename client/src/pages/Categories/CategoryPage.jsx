@@ -1,87 +1,30 @@
-import { useCallback, useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { LoaderCircle, Music2 } from "lucide-react";
 
+import useCategoryPageData from "../../features/categories/hooks/useCategoryPageData.js";
 import SongCard from "../../features/songs/components/SongCard.jsx";
-import {
-  getCategoryBySlug,
-  getCategorySongs,
-} from "../../features/categories/services/categoryService.js";
 import api from "../../services/api.js";
 import Seo from "../../components/seo/Seo.jsx";
 import { SITE_URL } from "../../components/seo/seoConstants.js";
 
-const PAGE_LIMIT = 20;
-
 function CategoryPage() {
   const { slug } = useParams();
-
-  const [category, setCategory] = useState(null);
-  const [songs, setSongs] = useState([]);
-  const [pagination, setPagination] = useState(null);
-
   const [searchParams] = useSearchParams();
   const requestedPage = Number(searchParams.get("page"));
   const page =
     Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [notFound, setNotFound] = useState(false);
+  const {
+    category,
+    songs,
+    pagination,
+    loading,
+    error,
+    notFound,
+    fetchCategory,
+  } = useCategoryPageData(slug, page);
   const categoryPath = `/categories/${encodeURIComponent(slug)}`;
   const canonicalPath =
     page > 1 ? `${categoryPath}?page=${page}` : categoryPath;
-
-  const fetchCategory = useCallback(async (signal) => {
-    try {
-      setLoading(true);
-      setError("");
-      setNotFound(false);
-
-      const categoryResponse = await getCategoryBySlug(slug, { signal });
-
-      // Support the category response shapes used by the API.
-      const categoryData =
-        categoryResponse?.data?.category ??
-        categoryResponse?.category ??
-        categoryResponse?.data ??
-        null;
-
-      if (!categoryData?._id) {
-        throw new Error("Category not found.");
-      }
-
-      const songsResponse = await getCategorySongs(categoryData._id, {
-        page,
-        limit: PAGE_LIMIT,
-      }, { signal });
-
-      if (signal?.aborted) return;
-      setCategory(categoryData);
-      setSongs(songsResponse?.data?.songs || []);
-      setPagination(songsResponse?.data?.pagination || null);
-    } catch (error) {
-      if (signal?.aborted) return;
-      setNotFound(
-        error.response?.status === 404 || error.message === "Category not found.",
-      );
-      setError(
-        error.response?.data?.message ||
-          error.message ||
-          "Unable to load this category.",
-      );
-    } finally {
-      if (!signal?.aborted) {
-        setLoading(false);
-      }
-    }
-  }, [slug, page]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchCategory(controller.signal);
-
-    return () => controller.abort();
-  }, [fetchCategory]);
 
   const getArtworkUrl = () => {
     if (category?.artwork?.source === "external") {

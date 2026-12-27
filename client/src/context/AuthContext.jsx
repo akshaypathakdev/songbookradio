@@ -6,7 +6,11 @@ import {
   useState,
 } from "react";
 
-import api from "../services/api.js";
+import {
+  checkAdminSession,
+  loginAdmin,
+  logoutAdmin,
+} from "../services/authService.js";
 
 const AuthContext = createContext(null);
 
@@ -21,7 +25,7 @@ export function AuthProvider({ children }) {
     setAuthError(null);
 
     try {
-      const { data } = await api.get("/admin/auth/me", { signal });
+      const data = await checkAdminSession({ signal });
 
       if (!signal?.aborted) {
         setAdmin(data.admin);
@@ -64,7 +68,7 @@ export function AuthProvider({ children }) {
   const login = async (credentials) => {
     setAuthError(null);
 
-    const { data } = await api.post("/admin/auth/login", credentials);
+    const data = await loginAdmin(credentials);
 
     setAdmin(data.admin);
     setLoading(false);
@@ -75,7 +79,7 @@ export function AuthProvider({ children }) {
   // Log out the admin.
   const logout = async () => {
     try {
-      await api.post("/admin/auth/logout");
+      await logoutAdmin();
     } finally {
       setAdmin(null);
       setAuthError(null);

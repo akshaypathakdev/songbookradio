@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 
 import api from "../../services/api.js";
+import useLyricsPageData from "../../features/songs/hooks/useLyricsPageData.js";
 import LyricsContent from "../../features/songs/components/LyricsContent.jsx";
 import Seo from "../../components/seo/Seo.jsx";
 import { SITE_URL } from "../../components/seo/seoConstants.js";
@@ -10,70 +10,7 @@ import { SITE_URL } from "../../components/seo/seoConstants.js";
 function LyricsPage() {
   const { slug } = useParams();
 
-  const [song, setSong] = useState(null);
-  const [lyrics, setLyrics] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
-  const [error, setError] = useState("");
-
-  // Fetch song and lyrics
-  useEffect(() => {
-    const controller = new AbortController();
-
-    const fetchSong = async () => {
-      try {
-        setLoading(true);
-        setError("");
-        setNotFound(false);
-        setSong(null);
-        setLyrics("");
-
-        const encodedSlug = encodeURIComponent(slug);
-
-        const [songResponse, lyricsResponse] = await Promise.all([
-          api.get(`/songs/${encodedSlug}`, {
-            signal: controller.signal,
-          }),
-          api.get(`/songs/${encodedSlug}/lyrics`, {
-            responseType: "text",
-            signal: controller.signal,
-          }),
-        ]);
-
-        if (controller.signal.aborted) return;
-
-        const fetchedSong = songResponse.data?.song;
-
-        if (!fetchedSong) {
-          setNotFound(true);
-          return;
-        }
-
-        setSong(fetchedSong);
-        setLyrics(
-          typeof lyricsResponse.data === "string" ? lyricsResponse.data : "",
-        );
-      } catch (err) {
-        if (controller.signal.aborted) return;
-
-        if (err.response?.status === 404) {
-          setNotFound(true);
-        } else {
-          setError(
-            err.response?.data?.message || "Failed to load song lyrics.",
-          );
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    fetchSong();
-
-    return () => controller.abort();
-  }, [slug]);
+  const { song, lyrics, loading, notFound, error } = useLyricsPageData(slug);
 
   const singers = Array.isArray(song?.singers)
     ? song.singers.filter(Boolean)

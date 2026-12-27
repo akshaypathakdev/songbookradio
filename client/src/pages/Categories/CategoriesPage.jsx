@@ -1,46 +1,17 @@
-import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
+import useCategoryList from "../../features/categories/hooks/useCategoryList.js";
 import CategoryGrid from "../../features/categories/components/CategoryGrid.jsx";
-import { getCategories } from "../../features/categories/services/categoryService.js";
 import Seo from "../../components/seo/Seo.jsx";
 import { SITE_URL } from "../../components/seo/seoConstants.js";
 
-const PAGE_LIMIT = 12;
-
 function CategoriesPage() {
-  const [categories, setCategories] = useState([]);
-  const [pagination, setPagination] = useState(null);
-
   const [searchParams] = useSearchParams();
   const requestedPage = Number(searchParams.get("page"));
   const page =
     Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  const fetchCategories = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError("");
-
-      const response = await getCategories({
-        page,
-        limit: PAGE_LIMIT,
-      });
-
-      setCategories(response.categories || []);
-      setPagination(response.pagination || null);
-    } catch (error) {
-      setError(error.response?.data?.message || "Unable to load categories.");
-    } finally {
-      setLoading(false);
-    }
-  }, [page]);
-
-  useEffect(() => {
-    fetchCategories();
-  }, [fetchCategories]);
+  const { categories, pagination, loading, error, fetchCategories } =
+    useCategoryList(page);
 
   return (
     <>

@@ -1,46 +1,11 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 
-import api from "../../../services/api.js";
+import useRecentlyAddedCategories from "../hooks/useRecentlyAddedCategories.js";
 import CategoryCard from "./CategoryCard.jsx";
 
 function RecentlyAddedCategories() {
-  const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    const fetchCategories = async () => {
-      try {
-        const { data } = await api.get("/categories", {
-          params: { limit: 5 },
-          signal: controller.signal,
-        });
-
-        if (controller.signal.aborted) return;
-
-        setCategories(Array.isArray(data?.categories) ? data.categories : []);
-      } catch (err) {
-        if (controller.signal.aborted) return;
-
-        setError(
-          err.response?.data?.message ||
-            "Failed to load recently added categories.",
-        );
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    fetchCategories();
-
-    return () => controller.abort();
-  }, []);
+  const { categories, loading, error } = useRecentlyAddedCategories();
 
   return (
     <section

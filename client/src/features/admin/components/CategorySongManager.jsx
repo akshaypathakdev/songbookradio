@@ -2,16 +2,7 @@ import { useEffect, useState } from "react";
 import { Search, Plus, Trash2, ArrowLeft, Music2 } from "lucide-react";
 
 import api from "../../../services/api.js";
-
-import {
-  getCategorySongs,
-  addSongToCategory,
-  removeSongFromCategory,
-} from "../../categories/services/categoryService.js";
-
-import { getSongs } from "../../songs/services/songService.js";
-
-const PAGE_LIMIT = 10;
+import useCategorySongs from "../hooks/useCategorySongs.js";
 
 // Reusable song artwork component.
 function SongArtwork({ song }) {
@@ -50,101 +41,21 @@ function SongArtwork({ song }) {
 }
 
 const CategorySongManager = ({ category, onClose }) => {
-  const [assignedSongs, setAssignedSongs] = useState([]);
-  const [availableSongs, setAvailableSongs] = useState([]);
-
-  const [searchInput, setSearchInput] = useState("");
-  const [search, setSearch] = useState("");
-
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-
-  const [loading, setLoading] = useState(true);
-  const [actionId, setActionId] = useState(null);
-  const [error, setError] = useState("");
-
-  // Fetch songs already assigned to this category.
-  const fetchAssignedSongs = async () => {
-    try {
-      const response = await getCategorySongs(category._id, {
-        page: 1,
-        limit: 100,
-      });
-
-      setAssignedSongs(response?.data?.songs || []);
-    } catch (error) {
-      setError(
-        error.response?.data?.message || "Failed to fetch category songs.",
-      );
-    }
-  };
-
-  // Fetch all songs available in the application.
-  const fetchAvailableSongs = async () => {
-    try {
-      setLoading(true);
-
-      const response = await getSongs({
-        page,
-        limit: PAGE_LIMIT,
-        ...(search ? { search } : {}),
-      });
-
-      setAvailableSongs(response?.songs || []);
-      setTotalPages(response?.pagination?.totalPages || 1);
-    } catch (error) {
-      setError(
-        error.response?.data?.message || "Failed to fetch available songs.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchAssignedSongs();
-  }, [category._id]);
-
-  useEffect(() => {
-    fetchAvailableSongs();
-  }, [category._id, page, search]);
-
-  // Add a song to the category.
-  const handleAddSong = async (songId) => {
-    try {
-      setActionId(songId);
-      setError("");
-
-      await addSongToCategory(category._id, songId);
-      await fetchAssignedSongs();
-    } catch (error) {
-      setError(error.response?.data?.message || "Failed to add song.");
-    } finally {
-      setActionId(null);
-    }
-  };
-
-  // Remove a song from the category.
-  const handleRemoveSong = async (songId) => {
-    try {
-      setActionId(songId);
-      setError("");
-
-      await removeSongFromCategory(category._id, songId);
-      await fetchAssignedSongs();
-    } catch (error) {
-      setError(error.response?.data?.message || "Failed to remove song.");
-    } finally {
-      setActionId(null);
-    }
-  };
-
-  // Search available songs.
-  const handleSearch = (event) => {
-    event.preventDefault();
-    setPage(1);
-    setSearch(searchInput.trim());
-  };
+  const {
+    assignedSongs,
+    availableSongs,
+    searchInput,
+    setSearchInput,
+    page,
+    setPage,
+    totalPages,
+    loading,
+    actionId,
+    error,
+    handleAddSong,
+    handleRemoveSong,
+    handleSearch,
+  } = useCategorySongs(category._id);
 
   return (
     <section className="space-y-8">

@@ -9,11 +9,7 @@ import {
 } from "lucide-react";
 
 import api from "../../../services/api.js";
-
-import {
-  createCategory,
-  updateCategory,
-} from "../../categories/services/categoryService.js";
+import useCategorySubmission from "../hooks/useCategorySubmission.js";
 
 const API_BASE_URL = (api.defaults.baseURL || "").replace(/\/+$/, "");
 
@@ -41,8 +37,11 @@ function CategoryForm({ category = null, onSuccess, onCancel }) {
   const [artworkPreview, setArtworkPreview] = useState("");
   const [previewError, setPreviewError] = useState(false);
 
-  const [loading, setLoading] = useState(false);
-  const [status, setStatus] = useState(null);
+  const { loading, status, setStatus, submit } = useCategorySubmission({
+    category,
+    isEditing,
+    onSuccess,
+  });
 
   const artworkInputRef = useRef(null);
 
@@ -189,40 +188,7 @@ function CategoryForm({ category = null, onSuccess, onCancel }) {
       formData.set("artworkUrl", artworkUrl.trim());
     }
 
-    try {
-      setLoading(true);
-      setStatus(null);
-
-      const response = isEditing
-        ? await updateCategory(category._id, formData)
-        : await createCategory(formData);
-
-      setStatus({
-        type: "success",
-        message:
-          response.message ||
-          (isEditing
-            ? "Category updated successfully!"
-            : "Category created successfully!"),
-      });
-
-      if (!isEditing) {
-        resetForm();
-      }
-
-      onSuccess?.(response);
-    } catch (error) {
-      setStatus({
-        type: "error",
-        message:
-          error.response?.data?.message ||
-          (isEditing
-            ? "Failed to update category. Please try again."
-            : "Failed to create category. Please try again."),
-      });
-    } finally {
-      setLoading(false);
-    }
+    await submit(formData, resetForm);
   };
 
   return (

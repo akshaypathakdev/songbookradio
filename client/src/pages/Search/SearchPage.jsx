@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
-import api from "../../services/api.js";
+import useSongSearch from "../../features/songs/hooks/useSongSearch.js";
+import useSearchCategories from "../../features/categories/hooks/useSearchCategories.js";
 import SearchBar from "../../features/songs/components/SearchBar.jsx";
 import SearchResults from "../../features/songs/components/SearchResults.jsx";
 import CategoryCard from "../../features/categories/components/CategoryCard.jsx";
@@ -13,95 +14,12 @@ function SearchPage() {
   const query = (searchParams.get("q") || "").trim();
 
   const [searchInput, setSearchInput] = useState(query);
-  const [songs, setSongs] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-
-  const [categories, setCategories] = useState([]);
-  const [categoriesLoading, setCategoriesLoading] = useState(true);
-  const [categoriesError, setCategoriesError] = useState("");
+  const { songs, loading, error } = useSongSearch(query);
+  const { categories, categoriesLoading, categoriesError } =
+    useSearchCategories(query);
 
   useEffect(() => {
     setSearchInput(query);
-  }, [query]);
-
-  // Fetch songs when a search query exists.
-  useEffect(() => {
-    if (!query) {
-      setSongs([]);
-      setError("");
-      setLoading(false);
-      return;
-    }
-
-    const controller = new AbortController();
-
-    const fetchSongs = async () => {
-      try {
-        setLoading(true);
-        setError("");
-        setSongs([]);
-
-        const { data } = await api.get("/songs", {
-          params: { search: query },
-          signal: controller.signal,
-        });
-
-        if (controller.signal.aborted) return;
-
-        setSongs(Array.isArray(data?.songs) ? data.songs : []);
-      } catch (err) {
-        if (controller.signal.aborted) return;
-
-        setError(err.response?.data?.message || "Failed to search songs.");
-        setSongs([]);
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    fetchSongs();
-
-    return () => controller.abort();
-  }, [query]);
-
-  // Fetch categories when the user visits search without a query.
-  useEffect(() => {
-    if (query) return;
-
-    const controller = new AbortController();
-
-    const fetchCategories = async () => {
-      try {
-        setCategoriesLoading(true);
-        setCategoriesError("");
-
-        const { data } = await api.get("/categories", {
-          params: { limit: 100 },
-          signal: controller.signal,
-        });
-
-        if (controller.signal.aborted) return;
-
-        setCategories(Array.isArray(data?.categories) ? data.categories : []);
-      } catch (err) {
-        if (controller.signal.aborted) return;
-
-        setCategoriesError(
-          err.response?.data?.message || "Failed to load collections.",
-        );
-      } finally {
-        if (!controller.signal.aborted) {
-          setCategoriesLoading(false);
-        }
-      }
-    };
-
-    fetchCategories();
-
-    return () => controller.abort();
   }, [query]);
 
   const handleSearch = (event) => {

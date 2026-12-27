@@ -2,8 +2,8 @@
 import api from "../../../services/api.js";
 
 // Public: Fetch all categories.
-export const getCategories = async (params = {}) => {
-    const response = await api.get("/categories", { params });
+export const getCategories = async (params = {}, config = {}) => {
+    const response = await api.get("/categories", { params, ...config });
     return response.data;
 };
 

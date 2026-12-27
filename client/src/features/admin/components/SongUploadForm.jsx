@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 
 import api from "../../../services/api.js";
+import useSongSubmission from "../hooks/useSongSubmission.js";
 
 function SongUploadForm({ song = null, lyrics = "", onSuccess }) {
   const isEditing = Boolean(song);
@@ -23,8 +24,11 @@ function SongUploadForm({ song = null, lyrics = "", onSuccess }) {
   const [artworkRemoved, setArtworkRemoved] = useState(false);
 
   const [singers, setSingers] = useState(song?.singers?.join(", ") || "");
-  const [loading, setLoading] = useState(false);
-  const [status, setStatus] = useState(null);
+  const { loading, status, setStatus, submit } = useSongSubmission({
+    isEditing,
+    song,
+    onSuccess,
+  });
 
   const [artworkPreview, setArtworkPreview] = useState("");
   const [previewError, setPreviewError] = useState(false);
@@ -186,40 +190,7 @@ function SongUploadForm({ song = null, lyrics = "", onSuccess }) {
       }
     }
 
-    try {
-      setLoading(true);
-      setStatus(null);
-
-      const { data } = isEditing
-        ? await api.patch(`/songs/${song._id}`, formData)
-        : await api.post("/songs", formData);
-
-      if (!isEditing) {
-        resetForm(form);
-      }
-
-      setStatus({
-        type: "success",
-        message:
-          data.message ||
-          (isEditing
-            ? "Song updated successfully!"
-            : "Song uploaded successfully!"),
-      });
-
-      onSuccess?.(data);
-    } catch (error) {
-      setStatus({
-        type: "error",
-        message:
-          error.response?.data?.message ||
-          (isEditing
-            ? "Failed to update song. Please try again."
-            : "Failed to upload song. Please try again."),
-      });
-    } finally {
-      setLoading(false);
-    }
+    await submit(formData, () => resetForm(form));
   };
 
   return (

@@ -1,45 +1,11 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 
-import api from "../../../services/api.js";
+import useRecentlyAddedSongs from "../hooks/useRecentlyAddedSongs.js";
 import SongCard from "./SongCard.jsx";
 
 function RecentlyAdded() {
-  const [songs, setSongs] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    const fetchSongs = async () => {
-      try {
-        const { data } = await api.get("/songs", {
-          params: { limit: 6 },
-          signal: controller.signal,
-        });
-
-        if (controller.signal.aborted) return;
-
-        setSongs(Array.isArray(data?.songs) ? data.songs : []);
-      } catch (err) {
-        if (controller.signal.aborted) return;
-
-        setError(
-          err.response?.data?.message || "Failed to load recently added songs.",
-        );
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    fetchSongs();
-
-    return () => controller.abort();
-  }, []);
+  const { songs, loading, error } = useRecentlyAddedSongs();
 
   return (
     <section
