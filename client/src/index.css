@@ -2,27 +2,26 @@
 
 @theme {
   /* Brand */
-  --color-primary: #FF6A00;
-  --color-accent: #FFB000;
+  --color-primary: #ff6a00;
+  --color-accent: #ffb000;
 
   /* Backgrounds */
-  --color-background: #0B0B0D;
-  --color-surface: #1F1F23;
-  --color-secondary: #29292E;
+  --color-background: #151518;
+  --color-surface: #252529;
+  --color-secondary: #303035;
 
   /* Typography */
-  --color-foreground: #F4EFE6;
-  --color-muted: #A09D98;
-  --color-on-primary: #FFFFFF;
-  --color-on-primary-muted: #FFF0DF;
+  --color-foreground: #f4efe6;
+  --color-muted: #a09d98;
+  --color-on-primary: #ffffff;
+  --color-on-primary-muted: #fff0df;
 
   /* Borders */
-  --color-border: #35353A;
+  --color-border: #414146;
 
   /* Font */
   --font-sans: "Inter", sans-serif;
 }
-
 @layer base {
   * {
     box-sizing: border-box;
