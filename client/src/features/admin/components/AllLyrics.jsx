@@ -47,23 +47,31 @@ function SongRow({ song, onDelete, deletingSongId }) {
 
   const singers = Array.isArray(song.singers) ? song.singers.join(", ") : "";
 
+  const createdDate = song.createdAt
+    ? new Intl.DateTimeFormat("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      }).format(new Date(song.createdAt))
+    : null;
+
   return (
     <div className="flex items-center gap-4 p-4 transition hover:bg-background sm:p-5">
       {/* Artwork */}
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-secondary">
+      <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-secondary">
         {song.artwork && !imageError ? (
           <img
             src={artworkUrl}
             alt={`${song.title} artwork`}
-            width="48"
-            height="48"
+            width="56"
+            height="56"
             loading="lazy"
             decoding="async"
             className="h-full w-full object-cover"
             onError={() => setImageError(true)}
           />
         ) : (
-          <Music2 size={23} className="text-primary" aria-hidden="true" />
+          <Music2 size={26} className="text-primary" aria-hidden="true" />
         )}
       </div>
 
@@ -81,6 +89,10 @@ function SongRow({ song, onDelete, deletingSongId }) {
           {" · "}
           {song.albumOrMovie || "Single"}
         </p>
+
+        {createdDate && (
+          <p className="mt-1 text-xs text-muted">Added on {createdDate}</p>
+        )}
       </div>
 
       {/* Actions */}

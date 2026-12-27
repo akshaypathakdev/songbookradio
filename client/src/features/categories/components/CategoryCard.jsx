@@ -10,6 +10,14 @@ function CategoryCard({ category }) {
         ? `${api.defaults.baseURL}/categories/${encodeURIComponent(category.slug)}/artwork`
         : "";
 
+  const createdDate = category.createdAt
+    ? new Intl.DateTimeFormat("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      }).format(new Date(category.createdAt))
+    : null;
+
   return (
     <Link
       to={`/categories/${encodeURIComponent(category.slug)}`}
@@ -42,6 +50,10 @@ function CategoryCard({ category }) {
         <p className="mt-1 text-xs text-muted">
           {category.songCount ?? 0} songs
         </p>
+
+        {createdDate && (
+          <p className="mt-1 text-xs text-muted">Created on {createdDate}</p>
+        )}
       </div>
     </Link>
   );

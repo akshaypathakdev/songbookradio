@@ -11,6 +11,14 @@ function LyricsContent({ song, lyrics }) {
   const encodedSlug = encodeURIComponent(song.slug);
   const artworkUrl = `${api.defaults.baseURL}/songs/${encodedSlug}/artwork`;
 
+  const createdDate = song.createdAt
+    ? new Intl.DateTimeFormat("en-IN", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }).format(new Date(song.createdAt))
+    : null;
+
   const details = [
     {
       label: "Singers",
@@ -22,6 +30,7 @@ function LyricsContent({ song, lyrics }) {
     { label: "Lyrics by", value: song.lyricist },
     { label: "Album / Movie", value: song.albumOrMovie },
     { label: "Language", value: song.language },
+    { label: "Added on", value: createdDate },
   ].filter((detail) => detail.value);
 
   return (
