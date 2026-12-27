@@ -6,6 +6,7 @@ import useSearchCategories from "../../features/categories/hooks/useSearchCatego
 import SearchBar from "../../features/songs/components/SearchBar.jsx";
 import SearchResults from "../../features/songs/components/SearchResults.jsx";
 import CategoryCard from "../../features/categories/components/CategoryCard.jsx";
+import AlphabetGrid from "../../features/alphabet/components/AlphabetGrid.jsx";
 import Seo from "../../components/seo/Seo.jsx";
 
 function SearchPage() {
@@ -41,9 +42,7 @@ function SearchPage() {
   };
 
   const totalPages = pagination?.totalPages || 1;
-
   const currentPage = pagination?.page || pagination?.currentPage || page;
-
   const totalSongs = pagination?.totalDocs ?? pagination?.totalSongs ?? 0;
 
   const updatePage = (nextPage) => {
@@ -163,8 +162,14 @@ function SearchPage() {
               )}
             </>
           ) : (
-            /* Category Recommendations */
             <div className="space-y-14">
+              {/* Browse Songs Alphabetically */}
+              <section>
+
+                <AlphabetGrid />
+              </section>
+
+              {/* Category Recommendations */}
               {categoriesLoading ? (
                 <p className="py-8 text-center text-muted" role="status">
                   Loading collections...
