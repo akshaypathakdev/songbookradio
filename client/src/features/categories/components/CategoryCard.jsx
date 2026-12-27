@@ -21,38 +21,45 @@ function CategoryCard({ category }) {
   return (
     <Link
       to={`/categories/${encodeURIComponent(category.slug)}`}
-      className="group overflow-hidden rounded-2xl border border-border bg-surface p-3 transition duration-300 hover:-translate-y-1 hover:border-primary/50"
+      className="group min-w-0 overflow-hidden rounded-xl border border-border bg-surface p-2 transition duration-300 hover:-translate-y-1 hover:border-primary/50 sm:rounded-2xl sm:p-3"
     >
-      <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-secondary">
+      <div className="relative aspect-[4/4.5] overflow-hidden rounded-lg bg-secondary sm:aspect-[4/5] sm:rounded-xl">
         {artworkUrl ? (
           <img
             src={artworkUrl}
             alt={`${category.name} artwork`}
             loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center">
-            <Music2 size={48} className="text-muted" aria-hidden="true" />
+            <Music2
+              size={32}
+              className="text-muted sm:size-12"
+              aria-hidden="true"
+            />
           </div>
         )}
 
-        <div className="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/70 text-white opacity-0 shadow-lg transition group-hover:opacity-100">
-          <ArrowUpRight size={18} />
+        <div className="absolute bottom-2 right-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white opacity-0 shadow-lg transition group-hover:opacity-100 sm:bottom-3 sm:right-3 sm:h-9 sm:w-9">
+          <ArrowUpRight size={16} />
         </div>
       </div>
 
-      <div className="px-1 pb-1 pt-4">
-        <h3 className="truncate font-semibold text-foreground transition group-hover:text-primary">
+      <div className="px-1 pb-1 pt-2 sm:pt-4">
+        <h3 className="truncate text-sm font-semibold text-foreground transition group-hover:text-primary sm:text-base">
           {category.name}
         </h3>
 
-        <p className="mt-1 text-xs text-muted">
+        <p className="mt-1 text-[11px] text-muted sm:text-xs">
           {category.songCount ?? 0} songs
         </p>
 
         {createdDate && (
-          <p className="mt-1 text-xs text-muted">Created on {createdDate}</p>
+          <p className="mt-1 text-[11px] text-muted sm:text-xs">
+            Created on {createdDate}
+          </p>
         )}
       </div>
     </Link>

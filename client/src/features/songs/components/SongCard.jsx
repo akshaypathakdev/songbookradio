@@ -23,9 +23,9 @@ function SongCard({ song }) {
   return (
     <Link
       to={`/lyrics/${encodedSlug}`}
-      className="group flex items-center gap-4 rounded-xl border border-border bg-surface p-4 transition hover:-translate-y-1 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+      className="group flex min-w-0 items-center gap-3 rounded-xl border border-border bg-surface p-3 transition hover:-translate-y-1 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:gap-4 sm:p-4"
     >
-      <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-secondary">
+      <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-secondary sm:size-20">
         {song.artwork && !imageError ? (
           <img
             src={artworkUrl}
@@ -38,12 +38,16 @@ function SongCard({ song }) {
             onError={() => setImageError(true)}
           />
         ) : (
-          <Music2 size={32} className="text-primary" aria-hidden="true" />
+          <Music2
+            size={28}
+            className="text-primary sm:size-8"
+            aria-hidden="true"
+          />
         )}
       </div>
 
       <div className="min-w-0 flex-1">
-        <h3 className="max-h-12 overflow-y-auto pr-1 font-semibold text-foreground transition group-hover:text-primary scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
+        <h3 className="line-clamp-2 break-words font-semibold text-foreground transition group-hover:text-primary">
           {song.title}
         </h3>
 

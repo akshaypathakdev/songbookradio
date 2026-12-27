@@ -55,7 +55,7 @@ function Navbar() {
         </form>
 
         {/* Navigation */}
-        <div className="flex shrink-0 items-center gap-6">
+        <div className="flex shrink-0 items-center gap-3 sm:gap-6">
           <NavLink to="/" end className={navLinkClass}>
             Home
           </NavLink>
@@ -64,14 +64,7 @@ function Navbar() {
             Categories
           </NavLink>
 
-          <NavLink
-            to="/about"
-            className={({ isActive }) =>
-              `hidden text-sm font-medium transition sm:block ${
-                isActive ? "text-primary" : "text-muted hover:text-primary"
-              }`
-            }
-          >
+          <NavLink to="/about" className={navLinkClass}>
             About
           </NavLink>
         </div>

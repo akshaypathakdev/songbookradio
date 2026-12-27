@@ -48,9 +48,11 @@ function AlphabetSongsPage() {
           <h1 className="text-2xl font-semibold text-foreground">
             Invalid alphabet
           </h1>
+
           <p className="mt-2 text-muted">
             Please choose a letter between A and Z.
           </p>
+
           <Link
             to="/"
             className="mt-5 inline-block text-primary hover:underline"
@@ -75,6 +77,7 @@ function AlphabetSongsPage() {
       />
 
       <main className="mx-auto min-h-[60vh] max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        {/* Header */}
         <div className="mb-8">
           <Link
             to="/"
@@ -90,8 +93,16 @@ function AlphabetSongsPage() {
           <p className="mt-2 text-sm text-muted">
             Explore song lyrics beginning with the letter {letter}.
           </p>
+
+          {!loading && !error && pagination && (
+            <p className="mt-3 text-sm text-muted">
+              {pagination.totalSongs}{" "}
+              {pagination.totalSongs === 1 ? "song" : "songs"} found
+            </p>
+          )}
         </div>
 
+        {/* Content */}
         {loading ? (
           <div
             className="flex min-h-60 items-center justify-center"
@@ -102,6 +113,7 @@ function AlphabetSongsPage() {
         ) : error ? (
           <div className="py-12 text-center">
             <p className="text-sm text-muted">{error}</p>
+
             <button
               type="button"
               onClick={() => fetchSongs()}
@@ -122,6 +134,7 @@ function AlphabetSongsPage() {
               ))}
             </div>
 
+            {/* Pagination */}
             {totalPages > 1 && (
               <nav
                 aria-label="Song pagination"

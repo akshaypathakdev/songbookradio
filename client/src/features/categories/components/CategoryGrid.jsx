@@ -3,12 +3,12 @@ import CategoryCard from "./CategoryCard.jsx";
 function CategoryGrid({ categories = [] }) {
   if (!categories.length) {
     return (
-      <div className="rounded-2xl border border-border bg-surface px-6 py-16 text-center">
-        <h3 className="text-lg font-semibold text-foreground">
+      <div className="rounded-xl border border-border bg-surface px-4 py-12 text-center sm:rounded-2xl sm:px-6 sm:py-16">
+        <h3 className="text-base font-semibold text-foreground sm:text-lg">
           No categories found
         </h3>
 
-        <p className="mt-2 text-sm text-muted">
+        <p className="mt-2 text-xs text-muted sm:text-sm">
           Check back later for new music collections.
         </p>
       </div>
@@ -16,7 +16,7 @@ function CategoryGrid({ categories = [] }) {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 xl:grid-cols-5">
       {categories.map((category) => (
         <CategoryCard key={category._id} category={category} />
       ))}
