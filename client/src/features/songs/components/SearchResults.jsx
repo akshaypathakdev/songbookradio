@@ -1,14 +1,11 @@
 import { Music2 } from "lucide-react";
 
 import SongCard from "./SongCard.jsx";
+import { SongListSkeleton } from "../../../components/ui/skeleton/index.js";
 
 function SearchResults({ songs = [], query, loading, error }) {
   if (loading) {
-    return (
-      <p className="py-12 text-center text-muted" role="status">
-        Searching songs...
-      </p>
-    );
+    return <SongListSkeleton />;
   }
 
   if (error) {

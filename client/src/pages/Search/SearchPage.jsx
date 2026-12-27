@@ -8,6 +8,10 @@ import SearchResults from "../../features/songs/components/SearchResults.jsx";
 import CategoryCard from "../../features/categories/components/CategoryCard.jsx";
 import AlphabetGrid from "../../features/alphabet/components/AlphabetGrid.jsx";
 import Seo from "../../components/seo/Seo.jsx";
+import {
+  CategoryGridSkeleton,
+  Skeleton,
+} from "../../components/ui/skeleton/index.js";
 
 function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -114,13 +118,21 @@ function SearchPage() {
                   Search Results
                 </h2>
 
-                <p className="mt-1 text-sm text-muted">
-                  {loading
-                    ? "Searching..."
-                    : `${totalSongs} ${
+                {loading ? (
+                  <div
+                    className="mt-1"
+                    role="status"
+                    aria-label="Searching songs"
+                  >
+                    <Skeleton className="h-4 w-48" />
+                  </div>
+                ) : (
+                  <p className="mt-1 text-sm text-muted">
+                    {`${totalSongs} ${
                         totalSongs === 1 ? "song" : "songs"
                       } found for "${query}"`}
-                </p>
+                  </p>
+                )}
               </div>
 
               {/* Songs */}
@@ -171,9 +183,18 @@ function SearchPage() {
 
               {/* Category Recommendations */}
               {categoriesLoading ? (
-                <p className="py-8 text-center text-muted" role="status">
-                  Loading collections...
-                </p>
+                <div className="space-y-14">
+                  <section>
+                    <div className="mb-6 space-y-2">
+                      <Skeleton className="h-7 w-48" />
+                      <Skeleton className="h-4 w-72 max-w-full" />
+                    </div>
+                    <CategoryGridSkeleton
+                      count={5}
+                      className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+                    />
+                  </section>
+                </div>
               ) : categoriesError ? (
                 <p className="py-8 text-center text-red-600" role="alert">
                   {categoriesError}

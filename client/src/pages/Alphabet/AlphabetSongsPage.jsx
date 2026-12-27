@@ -1,10 +1,10 @@
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { LoaderCircle } from "lucide-react";
 
 import useAlphabetSongs from "../../features/alphabet/hooks/useAlphabetSongs.js";
 import SongCard from "../../features/songs/components/SongCard.jsx";
 import Seo from "../../components/seo/Seo.jsx";
 import { SITE_URL } from "../../components/seo/seoConstants.js";
+import { SongListSkeleton } from "../../components/ui/skeleton/index.js";
 
 function AlphabetSongsPage() {
   const { letter: paramLetter } = useParams();
@@ -104,12 +104,9 @@ function AlphabetSongsPage() {
 
         {/* Content */}
         {loading ? (
-          <div
-            className="flex min-h-60 items-center justify-center"
-            role="status"
-          >
-            <LoaderCircle className="animate-spin text-primary" size={28} />
-          </div>
+          <SongListSkeleton
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          />
         ) : error ? (
           <div className="py-12 text-center">
             <p className="text-sm text-muted">{error}</p>

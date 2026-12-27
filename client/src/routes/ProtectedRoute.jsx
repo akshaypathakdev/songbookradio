@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 
 import { useAuth } from "../context/AuthContext";
+import { PageSkeleton } from "../components/ui/skeleton/index.js";
 
 function ProtectedRoute() {
   const { isAuthenticated, loading, authError, checkAuth } = useAuth();
@@ -20,11 +21,7 @@ function ProtectedRoute() {
   };
 
   if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <p className="text-sm text-muted">Checking authentication...</p>
-      </div>
-    );
+    return <PageSkeleton />;
   }
 
   if (authError) {

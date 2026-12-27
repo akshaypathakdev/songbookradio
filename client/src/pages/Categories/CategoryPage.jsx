@@ -1,11 +1,12 @@
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { LoaderCircle, Music2 } from "lucide-react";
+import { Music2 } from "lucide-react";
 
 import useCategoryPageData from "../../features/categories/hooks/useCategoryPageData.js";
 import SongCard from "../../features/songs/components/SongCard.jsx";
 import api from "../../services/api.js";
 import Seo from "../../components/seo/Seo.jsx";
 import { SITE_URL } from "../../components/seo/seoConstants.js";
+import { CategoryPageSkeleton } from "../../components/ui/skeleton/index.js";
 
 function CategoryPage() {
   const { slug } = useParams();
@@ -50,13 +51,7 @@ function CategoryPage() {
           description="Explore songs and lyrics in this collection on SongBookRadio."
           canonicalPath={canonicalPath}
         />
-        <div className="flex min-h-[60vh] items-center justify-center">
-          <LoaderCircle
-            size={28}
-            className="animate-spin text-primary"
-            aria-label="Loading category"
-          />
-        </div>
+        <CategoryPageSkeleton />
       </>
     );
   }

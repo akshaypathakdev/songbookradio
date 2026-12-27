@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 
 import useAdminSongDetails from "../../features/songs/hooks/useAdminSongDetails.js";
 import SongUploadForm from "../../features/admin/components/SongUploadForm.jsx";
+import { SongFormSkeleton } from "../../components/ui/skeleton/index.js";
 
 function EditSongPage() {
   const { slug } = useParams();
@@ -29,12 +30,7 @@ function EditSongPage() {
       </div>
 
       {loading ? (
-        <div
-          className="rounded-xl border border-border bg-surface px-6 py-16 text-center"
-          role="status"
-        >
-          <p className="text-sm text-muted">Loading song details...</p>
-        </div>
+        <SongFormSkeleton />
       ) : error ? (
         <div className="rounded-xl border border-border bg-surface px-6 py-16 text-center">
           <p className="text-sm text-red-600" role="alert">

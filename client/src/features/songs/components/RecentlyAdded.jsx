@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 
 import useRecentlyAddedSongs from "../hooks/useRecentlyAddedSongs.js";
 import SongCard from "./SongCard.jsx";
+import { SongListSkeleton } from "../../../components/ui/skeleton/index.js";
 
 function RecentlyAdded() {
   const { songs, loading, error } = useRecentlyAddedSongs();
@@ -36,9 +37,7 @@ function RecentlyAdded() {
       </div>
 
       {loading ? (
-        <p className="py-8 text-center text-muted" role="status">
-          Loading songs...
-        </p>
+        <SongListSkeleton />
       ) : error ? (
         <p className="py-8 text-center text-red-600" role="alert">
           {error}

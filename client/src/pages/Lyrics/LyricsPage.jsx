@@ -6,6 +6,7 @@ import useLyricsPageData from "../../features/songs/hooks/useLyricsPageData.js";
 import LyricsContent from "../../features/songs/components/LyricsContent.jsx";
 import Seo from "../../components/seo/Seo.jsx";
 import { SITE_URL } from "../../components/seo/seoConstants.js";
+import { LyricsSkeleton } from "../../components/ui/skeleton/index.js";
 
 function LyricsPage() {
   const { slug } = useParams();
@@ -87,12 +88,7 @@ function LyricsPage() {
     return (
       <>
         {seo}
-        <div
-          className="flex min-h-[60vh] items-center justify-center text-muted"
-          role="status"
-        >
-          Loading lyrics...
-        </div>
+        <LyricsSkeleton />
       </>
     );
   }

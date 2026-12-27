@@ -4,6 +4,7 @@ import { ArrowLeft, Music2, ShieldCheck } from "lucide-react";
 import AdminLoginForm from "../../features/admin/components/AdminLoginForm.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import Seo from "../../components/seo/Seo.jsx";
+import { AdminLoginSkeleton } from "../../components/ui/skeleton/index.js";
 
 function AdminLoginPage() {
   const { isAuthenticated, loading, authError, checkAuth } = useAuth();
@@ -17,9 +18,7 @@ function AdminLoginPage() {
           canonicalPath="/admin/login"
           robots="noindex,nofollow"
         />
-        <main className="flex min-h-screen items-center justify-center bg-background">
-          <p className="text-sm text-muted">Checking authentication...</p>
-        </main>
+        <AdminLoginSkeleton />
       </>
     );
   }

@@ -18,6 +18,7 @@ import api from "../../../services/api.js";
 import useAdminCategories from "../hooks/useAdminCategories.js";
 import CategoryForm from "./CategoryForm.jsx";
 import CategorySongManager from "./CategorySongManager.jsx";
+import { CategoryRowsSkeleton } from "../../../components/ui/skeleton/index.js";
 
 function formatDate(date) {
   if (!date) return "Date unavailable";
@@ -222,13 +223,7 @@ function CategoryManager() {
           </div>
 
           {loading ? (
-            <div className="flex min-h-48 items-center justify-center">
-              <LoaderCircle
-                size={28}
-                className="animate-spin text-primary"
-                aria-label="Loading categories"
-              />
-            </div>
+            <CategoryRowsSkeleton />
           ) : categories.length === 0 ? (
             <div className="flex min-h-56 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-surface px-5 text-center">
               <FolderPlus

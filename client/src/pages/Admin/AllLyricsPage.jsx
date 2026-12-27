@@ -3,6 +3,7 @@ import { Plus, Search, ChevronLeft, ChevronRight } from "lucide-react";
 
 import useAdminSongs from "../../features/admin/hooks/useAdminSongs.js";
 import AllLyrics from "../../features/admin/components/AllLyrics.jsx";
+import { SongRowsSkeleton } from "../../components/ui/skeleton/index.js";
 
 function AllLyricsPage() {
   const {
@@ -80,9 +81,7 @@ function AllLyricsPage() {
 
         {/* Songs List */}
         {loading ? (
-          <p className="py-12 text-center text-muted" role="status">
-            Loading songs...
-          </p>
+          <SongRowsSkeleton />
         ) : (
           <AllLyrics
             songs={songs}

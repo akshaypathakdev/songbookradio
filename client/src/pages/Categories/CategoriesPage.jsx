@@ -4,6 +4,7 @@ import useCategoryList from "../../features/categories/hooks/useCategoryList.js"
 import CategoryGrid from "../../features/categories/components/CategoryGrid.jsx";
 import Seo from "../../components/seo/Seo.jsx";
 import { SITE_URL } from "../../components/seo/seoConstants.js";
+import { CategoryGridSkeleton } from "../../components/ui/skeleton/index.js";
 
 function CategoriesPage() {
   const [searchParams] = useSearchParams();
@@ -71,9 +72,7 @@ function CategoriesPage() {
 
         {/* Content */}
         {loading ? (
-          <div className="py-16 text-center text-sm text-muted sm:py-20">
-            Loading categories...
-          </div>
+          <CategoryGridSkeleton count={10} />
         ) : error ? (
           <div className="rounded-xl border border-border bg-surface p-4 text-center sm:p-6">
             <p className="text-sm text-red-400">{error}</p>

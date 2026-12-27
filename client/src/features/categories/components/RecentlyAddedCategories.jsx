@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 
 import useRecentlyAddedCategories from "../hooks/useRecentlyAddedCategories.js";
 import CategoryCard from "./CategoryCard.jsx";
+import { CategoryGridSkeleton } from "../../../components/ui/skeleton/index.js";
 
 function RecentlyAddedCategories() {
   const { categories, loading, error } = useRecentlyAddedCategories();
@@ -36,9 +37,10 @@ function RecentlyAddedCategories() {
       </div>
 
       {loading ? (
-        <p className="py-8 text-center text-muted" role="status">
-          Loading collections...
-        </p>
+        <CategoryGridSkeleton
+          count={5}
+          className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+        />
       ) : error ? (
         <p className="py-8 text-center text-red-600" role="alert">
           {error}

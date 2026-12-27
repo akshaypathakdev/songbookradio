@@ -6,6 +6,10 @@ import AdminLayout from "../layouts/AdminLayout.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
 
 import { useAuth } from "../context/AuthContext.jsx";
+import {
+  AdminLoginSkeleton,
+  LyricsSkeleton,
+} from "../components/ui/skeleton/index.js";
 
 import HomePage from "../pages/Home/HomePage.jsx";
 import SearchPage from "../pages/Search/SearchPage.jsx";
@@ -25,26 +29,11 @@ import AlphabetSongsPage from "../pages/Alphabet/AlphabetSongsPage.jsx";
 
 const LyricsPage = lazy(() => import("../pages/Lyrics/LyricsPage.jsx"));
 
-function PageLoading() {
-  return (
-    <div
-      className="flex min-h-[60vh] items-center justify-center text-muted"
-      role="status"
-    >
-      Loading page...
-    </div>
-  );
-}
-
 function AdminLoginRoute() {
   const { isAuthenticated, loading, authError } = useAuth();
 
   if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <p className="text-sm text-muted">Checking authentication...</p>
-      </div>
-    );
+    return <AdminLoginSkeleton />;
   }
 
   if (authError) {
@@ -79,7 +68,7 @@ function AppRoutes() {
         <Route
           path="/lyrics/:slug"
           element={
-            <Suspense fallback={<PageLoading />}>
+            <Suspense fallback={<LyricsSkeleton />}>
               <LyricsPage />
             </Suspense>
           }

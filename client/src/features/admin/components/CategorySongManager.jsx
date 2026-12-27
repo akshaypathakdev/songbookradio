@@ -3,6 +3,7 @@ import { Search, Plus, Trash2, ArrowLeft, Music2 } from "lucide-react";
 
 import api from "../../../services/api.js";
 import useCategorySongs from "../hooks/useCategorySongs.js";
+import { SongRowsSkeleton } from "../../../components/ui/skeleton/index.js";
 
 // Reusable song artwork component.
 function SongArtwork({ song }) {
@@ -173,7 +174,7 @@ const CategorySongManager = ({ category, onClose }) => {
 
         {/* Available song list */}
         {loading ? (
-          <p className="text-sm text-muted">Loading songs...</p>
+          <SongRowsSkeleton count={3} actions={1} />
         ) : availableSongs.length === 0 ? (
           <p className="text-sm text-muted">No songs found.</p>
         ) : (
