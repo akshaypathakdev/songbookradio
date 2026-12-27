@@ -1,6 +1,7 @@
 import HeroSection from "../../features/songs/components/HeroSection";
 import RecentlyAdded from "../../features/songs/components/RecentlyAdded";
 import RecentlyAddedCategories from "../../features/categories/components/RecentlyAddedCategories.jsx";
+import AlphabetGrid from "../../features/alphabet/components/AlphabetGrid.jsx";
 import Seo from "../../components/seo/Seo.jsx";
 import { SITE_URL } from "../../components/seo/seoConstants.js";
 
@@ -28,6 +29,7 @@ function HomePage() {
       />
       <HeroSection />
       <RecentlyAdded />
+      <AlphabetGrid />
       <RecentlyAddedCategories />
     </>
   );

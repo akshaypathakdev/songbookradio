@@ -3,6 +3,7 @@ import {
   deleteSong as deleteSongService,
   getSongBySlug as getSongBySlugService,
   getSongs as getSongsService,
+  getSongsByAlphabet as getSongsByAlphabetService,
   updateSong as updateSongService,
 } from "../services/song.service.js";
 
@@ -137,5 +138,30 @@ export const deleteSong = async (req, res) => {
     });
   } catch (error) {
     return handleError(res, error, "Delete song failed:");
+  }
+};
+
+// Get songs by starting letter
+export const getSongsByAlphabet = async (req, res) => {
+  try {
+    const result = await getSongsByAlphabetService(
+      req.params.letter,
+      req.validatedQuery,
+    );
+
+    return res.status(200).json({
+      success: true,
+      pagination: {
+        currentPage: result.page,
+        totalPages: result.totalPages,
+        totalSongs: result.totalDocs,
+        limit: result.limit,
+        hasNextPage: result.hasNextPage,
+        hasPrevPage: result.hasPrevPage,
+      },
+      songs: result.docs,
+    });
+  } catch (error) {
+    return handleError(res, error, "Fetch alphabet songs failed:");
   }
 };

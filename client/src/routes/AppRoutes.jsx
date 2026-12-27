@@ -21,6 +21,7 @@ import EditSongPage from "../pages/Admin/EditSongPage.jsx";
 import CategoriesPage from "../pages/Categories/CategoriesPage.jsx";
 import CategoryPage from "../pages/Categories/CategoryPage.jsx";
 import AdminCategoriesPage from "../pages/Admin/AdminCategoriesPage.jsx";
+import AlphabetSongsPage from "../pages/Alphabet/AlphabetSongsPage.jsx";
 
 const LyricsPage = lazy(() => import("../pages/Lyrics/LyricsPage.jsx"));
 
@@ -86,6 +87,7 @@ function AppRoutes() {
         <Route path="/about" element={<AboutPage />} />
         <Route path="/categories" element={<CategoriesPage />} />
         <Route path="/categories/:slug" element={<CategoryPage />} />
+        <Route path="/songs/alphabet/:letter" element={<AlphabetSongsPage />} />
       </Route>
 
       {/* Admin login */}

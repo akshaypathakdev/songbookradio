@@ -278,3 +278,25 @@ export const validateUpdateSong = [
 
   handleValidationErrors,
 ];
+
+// Validate alphabet song listing query
+export const validateAlphabetSongsQuery = [
+  param("letter")
+    .matches(/^[a-zA-Z]$/)
+    .withMessage("Letter must be a single English alphabet character.")
+    .bail()
+    .toUpperCase(),
+
+  query("page")
+    .optional({ values: "falsy" })
+    .isInt()
+    .withMessage("Page must be a number."),
+
+  query("limit")
+    .optional({ values: "falsy" })
+    .isInt()
+    .withMessage("Limit must be a number."),
+
+  handleValidationErrors,
+  normalizePagination(10, 50),
+];

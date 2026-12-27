@@ -7,6 +7,7 @@ import {
   findSongBySlug,
   generateUniqueSlug,
   getSongs as fetchSongs,
+  getSongsByAlphabet as fetchSongsByAlphabet,
   saveSong,
 } from "../repositories/song.repository.js";
 import { deleteFile, uploadFile } from "./b2.service.js";
@@ -234,6 +235,10 @@ export const updateSong = async (id, body, file) => {
   }
 };
 
+// Get songs by starting letter with pagination
+export const getSongsByAlphabet = async (letter, query) => {
+  return fetchSongsByAlphabet(letter, query.page, query.limit);
+};
 
 // Delete song
 export const deleteSong = async (id) => {

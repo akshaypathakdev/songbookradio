@@ -78,6 +78,44 @@ export const getSongs = async (search, page, limit) => {
   });
 };
 
+// Get songs starting with a specific letter
+export const getSongsByAlphabet = async (letter, page, limit) => {
+  const aggregate = Song.aggregate([
+    {
+      $match: {
+        title: {
+          $regex: `^${escapeRegex(letter)}`,
+          $options: "i",
+        },
+      },
+    },
+    {
+      $addFields: {
+        normalizedTitle: {
+          $toLower: "$title",
+        },
+      },
+    },
+    {
+      $sort: {
+        normalizedTitle: 1,
+        _id: 1,
+      },
+    },
+    {
+      $project: {
+        lyrics: 0,
+        normalizedTitle: 0,
+      },
+    },
+  ]);
+
+  return Song.aggregatePaginate(aggregate, {
+    page,
+    limit,
+  });
+};
+
 export const findSongBySlug = async (slug) => {
   return Song.findOne({ slug });
 };
