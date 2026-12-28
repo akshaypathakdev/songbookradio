@@ -60,16 +60,16 @@ function LyricsContent({ song, lyrics }) {
               {song.title}
             </h1>
 
-            <div className="mt-4 grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
+            <dl className="mt-4 grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
               {details.map(({ label, value }) => (
                 <div key={label} className="text-sm">
-                  <span className="font-semibold text-foreground">
+                  <dt className="inline font-semibold text-foreground">
                     {label}:
-                  </span>{" "}
-                  <span className="text-muted">{value}</span>
+                  </dt>{" "}
+                  <dd className="inline text-muted">{value}</dd>
                 </div>
               ))}
-            </div>
+            </dl>
           </div>
         </div>
       </div>

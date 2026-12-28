@@ -14,7 +14,13 @@ const escapeXml = (value) => {
 export const getSitemap = async () => {
   const songs = await findSongsForSitemap();
 
-  const staticUrls = [`${SITE_URL}/`, `${SITE_URL}/about`];
+  const staticUrls = [
+    `${SITE_URL}/`,
+    `${SITE_URL}/about`,
+    ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(
+      (letter) => `${SITE_URL}/songs/alphabet/${letter}`,
+    ),
+  ];
 
   const songUrls = songs.map((song) => {
     const lastmod = song.updatedAt
